@@ -69,10 +69,21 @@ Además: Inicio (resumen del día), Calendario, Cursos, Notificaciones y Perfil.
 
 **Cuenta de ejemplo:** `demo@edusync.com` · `Edusync123`, o crea la tuya.
 
+## 5b. Versión para celular (iPhone y Android)
+
+La misma app está adaptada a pantalla táctil y se puede **instalar como app** en el teléfono.
+
+- **Zonas seguras:** respeta la **isla dinámica** / notch arriba y la barra de inicio abajo (`env(safe-area-inset-*)`), con `viewport-fit=cover` y barra de estado translúcida.
+- **Navegación móvil:** barra de pestañas inferior, hojas que suben desde abajo (*bottom sheets*), objetivos táctiles de al menos 44 px y campos de 16 px (para que iOS no haga zoom al escribir).
+- **Instalable:** `manifest.webmanifest` (modo `standalone`, íconos 192/512 y *maskable*) y `apple-touch-icon`. iPhone: Safari → Compartir → *Agregar a inicio*. Android: Chrome → ⋮ → *Instalar app*.
+- **Vista de celular en la PC:** abre `movil.html` para ver la app dentro de un marco **iPhone con isla dinámica** o **Android**; es la app real, no una maqueta. En un teléfono de verdad, `movil.html` abre la app a pantalla completa.
+- **Límites honestos:** no es una app nativa de App Store o Google Play (eso requiere Xcode/Android Studio y cuentas de desarrollador). Para instalarla en un teléfono hay que servirla por **HTTPS** desde un hosting estático; con `localhost` solo funciona en la misma computadora. Las notificaciones en iPhone solo funcionan con la app instalada en el inicio (iOS 16.4 o superior); con la app cerrada harían falta notificaciones *push* desde un servidor.
 ## 6. Estructura
 
 ```
 index.html · styles.css · app.js     la aplicación
+movil.html                           vista de celular (marco iPhone / Android)
+icons/                              íconos de la app (iOS, Android)
 sw.js · manifest.webmanifest · icon.svg   modo sin conexión, instalación y clic en notificaciones
 servidor.ps1 · Iniciar-EduSync.bat   servidor local con base de datos (Windows)
 EduSync.html                         versión de un solo archivo

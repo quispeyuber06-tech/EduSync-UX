@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EduSync · Vista de celular</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icon.svg">
+<style>
+  :root{color-scheme:light dark;--bg:#f2f2f7;--text:#1c1c1e;--text2:#6c6c70;--card:#fff;--line:rgba(60,60,67,.18);--green:#28b94d}
+  @media (prefers-color-scheme:dark){:root{--bg:#0b0b0d;--text:#f5f5f7;--text2:#98989f;--card:#1c1c1e;--line:rgba(255,255,255,.14)}}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1200px 700px at 20% -10%,color-mix(in srgb,var(--green) 18%,transparent),transparent 60%),var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;gap:clamp(24px,6vw,96px);padding:24px;overflow:hidden;-webkit-font-smoothing:antialiased}
+  .info{max-width:340px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em}
+  .brand i{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#4be07a,#1fae45);color:#052e12;font-style:normal;font-weight:800}
+  h1{font-size:30px;line-height:1.1;letter-spacing:-.03em;margin:22px 0 10px}
+  p{color:var(--text2);line-height:1.5;margin:0 0 16px;font-size:15px}
+  .seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:4px 0 20px}
+  .seg button{border:0;background:none;color:var(--text2);font:inherit;font-weight:600;font-size:14px;padding:8px 18px;border-radius:9px;cursor:pointer}
+  .seg button.on{background:var(--green);color:#052e12}
+  ul{padding:0;margin:0;list-style:none;display:grid;gap:10px}
+  li{display:flex;gap:10px;font-size:14px;color:var(--text2);line-height:1.45}
+  li b{color:var(--text);font-weight:600}
+  li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--green);margin-top:7px}
+  a{color:var(--green);font-weight:600}
+
+  /* ---------- marco del teléfono ---------- */
+  .stage{flex:none;display:grid;place-items:center}
+  .phone{--w:393px;--h:852px;--r:56px;position:relative;width:calc(var(--w) + 24px);height:calc(var(--h) + 24px);padding:12px;border-radius:calc(var(--r) + 12px);background:linear-gradient(145deg,#3a3a3f,#1a1a1c 40%,#2c2c30);box-shadow:0 0 0 2px #0a0a0a,0 0 0 3px #55555a,0 40px 90px rgba(0,0,0,.45),inset 0 0 0 2px #0c0c0d;transform-origin:center;transition:transform .2s}
+  .phone::before,.phone::after{content:"";position:absolute;width:4px;border-radius:2px;background:#2a2a2d}
+  .phone::before{left:-5px;top:150px;height:56px;box-shadow:0 78px 0 #2a2a2d}
+  .phone::after{right:-5px;top:210px;height:92px}
+  .screen{position:relative;width:var(--w);height:var(--h);border-radius:var(--r);overflow:hidden;background:#000;isolation:isolate}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;border-radius:var(--r)}
+  /* barra de estado */
+  .status{position:absolute;left:0;right:0;top:0;height:54px;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;padding:19px 34px 0 42px;pointer-events:none;color:#000;font-weight:600;font-size:16.5px;letter-spacing:-.02em;mix-blend-mode:normal}
+  .status.dark{color:#fff}
+  .status .r{display:flex;align-items:center;gap:6px;margin-top:2px}
+  .status svg{display:block;fill:currentColor}
+  .island{position:absolute;z-index:6;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;pointer-events:none;display:flex;align-items:center;justify-content:flex-end;padding-right:12px}
+  .island::after{content:"";width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b3550,#0a0d16 60%);box-shadow:0 0 0 1px #11141c}
+  .home{position:absolute;z-index:6;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#000;opacity:.85;pointer-events:none}
+  .home.dark{background:#fff}
+  /* Android */
+  .phone.android{--r:38px;border-radius:50px;background:linear-gradient(145deg,#2d2f33,#141517 50%,#26282b)}
+  .phone.android .status{height:36px;padding:9px 22px 0 24px;font-size:14px}
+  .phone.android .island{top:10px;width:14px;height:14px;margin-left:-7px;padding:0;border-radius:50%}
+  .phone.android .island::after{display:none}
+  .phone.android .home{bottom:7px;width:110px;height:4px;margin-left:-55px}
+  .phone.android::before{left:auto;right:-5px;top:180px;height:70px;box-shadow:none}
+  .phone.android::after{display:none}
+  @media (max-width:860px){.info{display:none}}
+</style>
+</head>
+<body>
+<script>
+  /* En un celular de verdad no hace falta el marco: se abre la app a pantalla completa. */
+  if (matchMedia('(max-width:600px)').matches || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700)) location.replace('index.html');
+</script>
+<section class="info">
+  <div class="brand"><i>E</i>EduSync</div>
+  <h1>Vista de celular</h1>
+  <p>Así se ve y se usa EduSync en un teléfono. Es la misma app, adaptada a pantalla táctil, y funciona de verdad: puedes registrarte, crear tareas y probar los avisos.</p>
+  <div class="seg" role="tablist" aria-label="Modelo de teléfono">
+    <button type="button" class="on" data-dev="ios" role="tab" aria-selected="true">iPhone</button>
+    <button type="button" data-dev="android" role="tab" aria-selected="false">Android</button>
+  </div>
+  <ul>
+    <li><span><b>Isla dinámica y zonas seguras.</b> El contenido nunca queda tapado por la isla, la cámara o la barra de inicio.</span></li>
+    <li><span><b>Instalar en tu celular.</b> iPhone: Safari → Compartir → <i>Agregar a inicio</i>. Android: Chrome → ⋮ → <i>Instalar app</i>.</span></li>
+    <li><span><b>Sin marco.</b> En un celular real se abre <a href="index.html">index.html</a> a pantalla completa.</span></li>
+  </ul>
+</section>
+<main class="stage">
+  <div class="phone" id="phone">
+    <div class="screen">
+      <div class="status" id="status"><span id="clock">9:41</span>
+        <span class="r">
+          <svg width="19" height="12" viewBox="0 0 19 12" aria-label="Señal"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="17" height="12" viewBox="0 0 17 12" aria-label="Wi-Fi"><path d="M8.5 2.4c2.3 0 4.4.9 6 2.4l1.1-1.2A10.6 10.6 0 0 0 8.5.7 10.6 10.6 0 0 0 1.4 3.6l1.1 1.2a8.9 8.9 0 0 1 6-2.4zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.1-1.2a7.4 7.4 0 0 0-9.4 0l1.1 1.2c1-.9 2.2-1.4 3.6-1.4zm0 3.3c-.7 0-1.3.3-1.8.7L8.5 12l1.8-2.2c-.5-.4-1.1-.7-1.8-.7z"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13" aria-label="Batería"><rect x=".5" y=".5" width="22" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="19" height="9" rx="2.5"/><path d="M24 4.3v4.4c.8-.3 1.5-1.2 1.5-2.2s-.7-1.9-1.5-2.2z" opacity=".5"/></svg>
+        </span>
+      </div>
+      <div class="island" aria-hidden="true"></div>
+      <iframe id="app" title="EduSync" src="index.html?embed=1" allow="clipboard-write; notifications"></iframe>
+      <div class="home" id="home" aria-hidden="true"></div>
+    </div>
+  </div>
+</main>
+<script>
+(function(){
+  var phone=document.getElementById('phone'), frame=document.getElementById('app'), st=document.getElementById('status'), home=document.getElementById('home');
+  function fit(){ var h=phone.offsetHeight+16, w=phone.offsetWidth+16, k=Math.min(1,(innerHeight-16)/h); phone.style.transform=k<1?'scale('+k+')':''; phone.parentNode.style.height=(phone.offsetHeight*Math.min(1,k))+'px'; phone.parentNode.style.width=(phone.offsetWidth*Math.min(1,k))+'px'; }
+  function clock(){ var d=new Date(); document.getElementById('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }
+  function device(dev){
+    var a=dev==='android';
+    phone.classList.toggle('android',a);
+    document.querySelectorAll('.seg button').forEach(function(b){var on=b.dataset.dev===dev;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+    frame.src='index.html?embed=1'+(a?'&dev=android':'');
+    requestAnimationFrame(fit);
+  }
+  /* los iconos de la barra de estado cambian de color según el tema de la app */
+  function tone(){ try{ var t=frame.contentDocument.documentElement.dataset.theme==='dark'; st.classList.toggle('dark',t); home.classList.toggle('dark',t); }catch(e){} }
+  frame.addEventListener('load',function(){ tone(); try{ new MutationObserver(tone).observe(frame.contentDocument.documentElement,{attributes:true,attributeFilter:['data-theme']}); }catch(e){} });
+  document.querySelectorAll('.seg button').forEach(function(b){ b.addEventListener('click',function(){ device(b.dataset.dev); }); });
+  addEventListener('resize',fit); clock(); setInterval(clock,20000); fit();
+})();
+</script>
+</body>
+</html>

@@ -497,17 +497,17 @@ dialog.sheet.lock{width:min(390px,calc(100vw - 32px));height:min(780px,90vh);bac
   .app{grid-template-columns:minmax(0,1fr)}
   .sidebar{display:none}
   .mobile-only{display:inline-flex!important}
-  .topbar{padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}
+  .topbar{padding:10px 16px;padding-top:calc(10px + var(--sat))}
   .gsearch{display:none}
   .new-btn span{display:none}.new-btn{width:40px;padding:0;border-radius:50%}
-  #view{padding:2px 16px calc(96px + env(safe-area-inset-bottom))}
+  #view{padding:2px 16px calc(96px + var(--sab))}
   .ph h1{font-size:30px}
-  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-top:1px solid var(--sep)}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;padding:6px 6px calc(6px + var(--sab));background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-top:1px solid var(--sep)}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text2);font-size:10.5px;font-weight:600;padding:5px 0;border-radius:10px}
   .tabbar a.on{color:var(--accent-d)}
   .auth-page{grid-template-columns:1fr}
   .auth-hero{display:none}
-  .auth-panel{align-items:flex-start;padding:max(28px,env(safe-area-inset-top)) 22px 28px}
+  .auth-panel{align-items:flex-start;padding:max(28px,var(--sat)) 22px 28px}
   .bc-cell{min-height:58px;align-items:center;padding:4px 2px}
   .chs{display:none}.dots{display:flex}
   .bc-cell .dn{font-size:14px}
@@ -516,13 +516,13 @@ dialog.sheet.lock{width:min(390px,calc(100vw - 32px));height:min(780px,90vh);bac
   .seg{display:grid}
   .row-hero{flex-direction:column;align-items:flex-start}
   .grid{grid-template-columns:1fr}
-  #toasts{top:calc(10px + env(safe-area-inset-top));right:12px;left:12px;align-items:center}
+  #toasts{top:calc(10px + var(--sat));right:12px;left:12px;align-items:center}
   dialog.sheet,dialog.sheet.small,dialog.sheet.tall{width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:26px 26px 0 0}
   dialog.sheet.alert{width:min(330px,calc(100vw - 48px));margin:auto;border-radius:22px}
   dialog.sheet.lock{height:100dvh;max-height:100dvh;border-radius:0;margin:0}
   dialog.sheet[open]{animation:sheetup .38s var(--ease)}
   dialog.sheet.alert[open]{animation:sheetin .3s var(--ease)}
-  .sh-f{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .sh-f{padding-bottom:calc(20px + var(--sab))}
   @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
 }
 @media (max-width:420px){.tiles{gap:10px}.tile{padding:14px}.tile .n{font-size:32px}.two{grid-template-columns:1fr}.week{gap:2px}.ex{flex-direction:column}.cd{width:100%;flex-direction:row;gap:8px;padding:12px}}
@@ -546,3 +546,28 @@ dialog.sheet.lock{width:min(390px,calc(100vw - 32px));height:min(780px,90vh);bac
 .st-dot.bad{background:#ff453a;box-shadow:0 0 0 4px rgba(255,69,58,.18)}
 .st-dot.warn{background:#ff9f0a;box-shadow:0 0 0 4px rgba(255,159,10,.18)}
 .row small{display:block}
+
+/* ================= VERSIÓN MÓVIL (iPhone / Android) =================
+   --sat / --sab = zonas seguras: isla dinámica o notch arriba, barra de inicio abajo.
+   En un celular real las pone el sistema; dentro del marco iPhone (movil.html) se simulan. */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+html.embed{--sat:54px;--sab:26px}
+html,body{overscroll-behavior-y:none}
+button,a,.row,.btn,.tabbar a{touch-action:manipulation}
+@media (max-width:900px){
+  body{font-size:16px}
+  .tabbar{padding-left:calc(6px + var(--sal));padding-right:calc(6px + var(--sar))}
+  .tabbar a{min-height:48px;justify-content:center}
+  .icon-btn,.btn{min-height:44px}
+  .icon-btn{min-width:44px}
+  .row,.list .row{min-height:52px}
+  .seg button{min-height:40px}
+  .auth-card{padding-bottom:calc(24px + var(--sab))}
+  #view{padding-left:max(16px,var(--sal));padding-right:max(16px,var(--sar))}
+  html.embed ::-webkit-scrollbar{display:none}
+  html.embed{scrollbar-width:none}
+}
+@media (hover:none){.btn:hover,.row:hover{filter:none}}
+@media (display-mode:standalone){html{user-select:none;-webkit-user-select:none}input,textarea,[contenteditable]{user-select:text;-webkit-user-select:text}}html.embed.android{--sat:36px;--sab:18px}
+.row-between>label.check,.field>label.check{display:flex}
+@media (max-width:900px){.lockin{padding-top:calc(var(--sat) + 22px);padding-bottom:calc(26px + var(--sab))}}

@@ -18,7 +18,7 @@ $mime = @{
   '.png' = 'image/png'; '.ico' = 'image/x-icon'
 }
 # Solo se sirven los archivos de la app (nunca la carpeta datos ni los scripts)
-$public = @('index.html', 'styles.css', 'app.js', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'EduSync.html')
+$public = @('index.html', 'movil.html', 'styles.css', 'app.js', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'EduSync.html', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png')
 
 $listener = $null; $chosen = 0
 $ports = if ($Port -gt 0) { @($Port) } else { 5199..5215 }

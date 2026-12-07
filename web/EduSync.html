@@ -1733,7 +1733,8 @@ function storageInfo() {
     const ok = backend.state === 'ok';
     return `<div class="st-row"><span class="st-dot ${ok ? 'ok' : 'bad'}"></span><div><b>${ok ? 'Base de datos conectada' : 'Sin conexión con la base de datos'}</b><p class="muted">${ok ? 'Tu cuenta y tus datos se guardan en el archivo <code>datos/edusync-db.json</code> de tu computadora. Las contraseñas se guardan cifradas.' : 'No se pudo guardar en el servidor. Verifica que la ventana de Iniciar-EduSync siga abierta; tus cambios siguen en este navegador.'}</p></div></div>`;
   }
-  return `<div class="st-row"><span class="st-dot warn"></span><div><b>Guardado en este navegador</b><p class="muted">Tu cuenta y tus datos se guardan solo en este navegador. Para guardarlos en la base de datos abre EduSync con <b>Iniciar-EduSync.bat</b>.</p></div></div>`;
+  const hosted = /^https:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  return `<div class="st-row"><span class="st-dot warn"></span><div><b>Guardado en este dispositivo</b><p class="muted">${hosted ? 'Tu cuenta y tus datos se guardan solo en este navegador de este dispositivo: no se envían a ningún servidor. Si borras los datos del navegador, se pierden.' : 'Tu cuenta y tus datos se guardan solo en este navegador. Para guardarlos en la base de datos abre EduSync con <b>Iniciar-EduSync.bat</b>.'}</p></div></div>`;
 }
 acts.theme = el => { store.set(THEME_KEY, el.dataset.v); applyTheme(); refreshView(); };
 acts.logout = () => confirmBox({ title: '¿Cerrar sesión?', text: 'Tendrás que ingresar tu correo y contraseña para volver a entrar.', ok: 'Cerrar sesión', danger: true, icon: 'logout', fn: () => { endSession(); ui.mode = ''; toast('Sesión cerrada'); nav('#/login'); document.title = 'Iniciar sesión · EduSync'; } });

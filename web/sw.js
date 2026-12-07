@@ -1,5 +1,5 @@
 /* EduSync · Service Worker: modo sin conexión + notificaciones del sistema */
-const CACHE = 'edusync-v4';
+const CACHE = 'edusync-v5';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'icon.svg', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

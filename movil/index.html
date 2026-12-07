@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EduSync · Vista de celular</title>
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="../web/icon.svg">
 <style>
   :root{color-scheme:light dark;--bg:#f2f2f7;--text:#1c1c1e;--text2:#6c6c70;--card:#fff;--line:rgba(60,60,67,.18);--green:#28b94d}
   @media (prefers-color-scheme:dark){:root{--bg:#0b0b0d;--text:#f5f5f7;--text2:#98989f;--card:#1c1c1e;--line:rgba(255,255,255,.14)}}
@@ -57,7 +57,7 @@
 <body>
 <script>
   /* En un celular de verdad no hace falta el marco: se abre la app a pantalla completa. */
-  if (matchMedia('(max-width:600px)').matches || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700)) location.replace('index.html');
+  if (matchMedia('(max-width:600px)').matches || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700)) location.replace('../web/index.html');
 </script>
 <section class="info">
   <div class="brand"><i>E</i>EduSync</div>
@@ -70,7 +70,7 @@
   <ul>
     <li><span><b>Isla dinámica y zonas seguras.</b> El contenido nunca queda tapado por la isla, la cámara o la barra de inicio.</span></li>
     <li><span><b>Instalar en tu celular.</b> iPhone: Safari → Compartir → <i>Agregar a inicio</i>. Android: Chrome → ⋮ → <i>Instalar app</i>.</span></li>
-    <li><span><b>Sin marco.</b> En un celular real se abre <a href="index.html">index.html</a> a pantalla completa.</span></li>
+    <li><span><b>Sin marco.</b> En un celular real se abre <a href="../web/index.html">la versión web</a> a pantalla completa.</span></li>
   </ul>
 </section>
 <main class="stage">
@@ -84,7 +84,7 @@
         </span>
       </div>
       <div class="island" aria-hidden="true"></div>
-      <iframe id="app" title="EduSync" src="index.html?embed=1" allow="clipboard-write; notifications"></iframe>
+      <iframe id="app" title="EduSync" src="../web/index.html?embed=1" allow="clipboard-write; notifications"></iframe>
       <div class="home" id="home" aria-hidden="true"></div>
     </div>
   </div>
@@ -98,7 +98,7 @@
     var a=dev==='android';
     phone.classList.toggle('android',a);
     document.querySelectorAll('.seg button').forEach(function(b){var on=b.dataset.dev===dev;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
-    frame.src='index.html?embed=1'+(a?'&dev=android':'');
+    frame.src='../web/index.html?embed=1'+(a?'&dev=android':'');
     requestAnimationFrame(fit);
   }
   /* los iconos de la barra de estado cambian de color según el tema de la app */

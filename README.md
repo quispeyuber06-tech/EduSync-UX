@@ -1,5 +1,7 @@
 # EduSync · Proyecto de UX / Diseño de experiencia de usuario
 
+**Ver en línea:** https://quispeyuber06-tech.github.io/EduSync-UX/ · [Versión web](https://quispeyuber06-tech.github.io/EduSync-UX/web/) · [Versión móvil](https://quispeyuber06-tech.github.io/EduSync-UX/movil/)
+
 **EduSync** es una aplicación web para estudiantes universitarios que reúne en un solo lugar sus **tareas**, **trabajos grupales** y **exámenes**, con calendario, progreso y recordatorios. Se construyó a partir de un wireframe y está hecha solo con **HTML, CSS y JavaScript** (sin librerías ni frameworks).
 
 > El diseño visual sigue el lenguaje de las apps de Apple (claridad, jerarquía, bordes redondeados, vidrio translúcido, modo claro/oscuro), pero todos los gráficos, íconos y sonidos son propios.
@@ -55,7 +57,7 @@ Además: Inicio (resumen del día), Calendario, Cursos, Notificaciones y Perfil.
 ## 4. Datos y seguridad (qué hace y qué no)
 
 - **Con `Iniciar-EduSync.bat`** (Windows): un pequeño servidor local guarda **todas las cuentas** (usuarios, contraseñas y datos) en `datos/edusync-db.json`. Esa carpeta está en `.gitignore`: **nunca se sube a GitHub**.
-- **Sin servidor** (abriendo `index.html`, `EduSync.html` o desde GitHub Pages): funciona igual, pero guarda solo en el navegador (`localStorage`).
+- **Sin servidor** (abriendo `web/index.html`, `web/EduSync.html` o desde GitHub Pages): funciona igual, pero guarda solo en el navegador (`localStorage`).
 - Las contraseñas **no se guardan en texto**: PBKDF2-SHA256 con 120 000 vueltas y sal propia por usuario.
 - El servidor solo escucha en `localhost` y exige una cabecera propia (`X-EduSync`) para que otras páginas web no puedan leer o escribir la base de datos.
 - **Límite honesto:** es una base de datos local para una computadora. Para usarla con muchas personas en internet haría falta un servicio alojado (por ejemplo Supabase o Firebase) con autenticación en el servidor; el acceso a datos está concentrado en pocas funciones de `app.js` (`initBackend`, `pushRemote`, `syncPull`) para poder cambiarlo.
@@ -65,7 +67,7 @@ Además: Inicio (resumen del día), Calendario, Cursos, Notificaciones y Perfil.
 
 **Windows (recomendado):** doble clic en `Iniciar-EduSync.bat`. Se abre `http://localhost:5199` (o el siguiente puerto libre). Deja la ventana negra abierta mientras uses la app.
 
-**Sin instalar nada:** abre `EduSync.html` (un solo archivo). Los datos quedan en ese navegador.
+**Sin instalar nada:** abre `web/EduSync.html` (un solo archivo). Los datos quedan en ese navegador.
 
 **Cuenta de ejemplo:** `demo@edusync.com` · `Edusync123`, o crea la tuya.
 
@@ -76,20 +78,19 @@ La misma app está adaptada a pantalla táctil y se puede **instalar como app** 
 - **Zonas seguras:** respeta la **isla dinámica** / notch arriba y la barra de inicio abajo (`env(safe-area-inset-*)`), con `viewport-fit=cover` y barra de estado translúcida.
 - **Navegación móvil:** barra de pestañas inferior, hojas que suben desde abajo (*bottom sheets*), objetivos táctiles de al menos 44 px y campos de 16 px (para que iOS no haga zoom al escribir).
 - **Instalable:** `manifest.webmanifest` (modo `standalone`, íconos 192/512 y *maskable*) y `apple-touch-icon`. iPhone: Safari → Compartir → *Agregar a inicio*. Android: Chrome → ⋮ → *Instalar app*.
-- **Vista de celular en la PC:** abre `movil.html` para ver la app dentro de un marco **iPhone con isla dinámica** o **Android**; es la app real, no una maqueta. En un teléfono de verdad, `movil.html` abre la app a pantalla completa.
-- **Límites honestos:** no es una app nativa de App Store o Google Play (eso requiere Xcode/Android Studio y cuentas de desarrollador). Para instalarla en un teléfono hay que servirla por **HTTPS** desde un hosting estático; con `localhost` solo funciona en la misma computadora. Las notificaciones en iPhone solo funcionan con la app instalada en el inicio (iOS 16.4 o superior); con la app cerrada harían falta notificaciones *push* desde un servidor.
+- **Vista de celular en la PC:** abre `movil/index.html` para ver la app dentro de un marco **iPhone con isla dinámica** o **Android**; es la app real, no una maqueta. En un teléfono de verdad, `movil/index.html` abre la app a pantalla completa.
+- **Límites honestos:** no es una app nativa de App Store o Google Play (eso requiere Xcode/Android Studio y cuentas de desarrollador). Para instalarla en un teléfono hay que abrirla por **HTTPS**: la dirección de GitHub Pages de arriba sirve para eso (con `localhost` solo funciona en la misma computadora). Las notificaciones en iPhone solo funcionan con la app instalada en el inicio (iOS 16.4 o superior); con la app cerrada harían falta notificaciones *push* desde un servidor.
 ## 6. Estructura
 
 ```
-index.html · styles.css · app.js     la aplicación
-movil.html                           vista de celular (marco iPhone / Android)
-icons/                              íconos de la app (iOS, Android)
-sw.js · manifest.webmanifest · icon.svg   modo sin conexión, instalación y clic en notificaciones
-servidor.ps1 · Iniciar-EduSync.bat   servidor local con base de datos (Windows)
-EduSync.html                         versión de un solo archivo
-datos/                               se crea sola; NO se versiona
+index.html                 página de inicio: elegir versión web o móvil
+web/                       la app (index.html · styles.css · app.js · sw.js · manifest · icons/)
+web/EduSync.html           versión de un solo archivo
+movil/index.html           vista de celular (marco iPhone con isla dinámica / Android)
+servidor.ps1               servidor local con base de datos (Windows)
+Iniciar-EduSync.bat        doble clic para abrir todo en http://localhost
+datos/                     se crea sola; NO se versiona
 ```
-
 ## 7. Pruebas realizadas
 
 Probado con scripts en un navegador (escritorio y móvil de 375 px), sin errores de JavaScript:

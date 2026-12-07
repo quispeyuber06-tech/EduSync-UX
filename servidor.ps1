@@ -17,8 +17,8 @@ $mime = @{
   '.json' = 'application/json'; '.webmanifest' = 'application/manifest+json'; '.svg' = 'image/svg+xml'
   '.png' = 'image/png'; '.ico' = 'image/x-icon'
 }
-# Solo se sirven los archivos de la app (nunca la carpeta datos ni los scripts)
-$public = @('index.html', 'movil.html', 'styles.css', 'app.js', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'EduSync.html', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png')
+# Solo se sirven archivos de la app (html, css, js, imagenes): nunca datos/, .git ni los scripts
+
 
 $listener = $null; $chosen = 0
 $ports = if ($Port -gt 0) { @($Port) } else { 5199..5215 }
@@ -53,7 +53,7 @@ while ($listener.IsListening) {
   $ctx = $listener.GetContext()
   try {
     $path = [Uri]::UnescapeDataString($ctx.Request.Url.LocalPath)
-    if ($path -eq '/api/db') {
+    if ($path -match '/api/db$') {
       # La cabecera X-EduSync impide que otras paginas web lean o escriban tu base de datos.
       if (-not $ctx.Request.Headers['X-EduSync']) { Send-Json $ctx 403 '{"error":"forbidden"}'; continue }
       if ($ctx.Request.HttpMethod -eq 'GET') {
@@ -82,13 +82,15 @@ while ($listener.IsListening) {
       else { Send-Json $ctx 405 '{"error":"method"}' }
       continue
     }
-    if ($path -eq '/') { $path = '/index.html' }
+    if ($path.EndsWith('/')) { $path += 'index.html' }
     $name = $path.TrimStart('/')
-    $file = Join-Path $root $name
-    if (($public -contains $name) -and (Test-Path $file -PathType Leaf)) {
+    $file = [IO.Path]::GetFullPath((Join-Path $root $name))
+    $ext = [IO.Path]::GetExtension($file).ToLower()
+    $first = ($name -split '/')[0].ToLower()
+    $ok = $file.StartsWith($root) -and $mime.ContainsKey($ext) -and ($first -notin @('datos', '.git')) -and (Test-Path $file -PathType Leaf)
+    if ($ok) {
       $bytes = [IO.File]::ReadAllBytes($file)
-      $ext = [IO.Path]::GetExtension($file).ToLower()
-      $ctx.Response.ContentType = $(if ($mime.ContainsKey($ext)) { $mime[$ext] } else { 'application/octet-stream' })
+      $ctx.Response.ContentType = $mime[$ext]
       $ctx.Response.Headers.Add('Cache-Control', 'no-cache')
       $ctx.Response.ContentLength64 = $bytes.Length
       if ($ctx.Request.HttpMethod -ne 'HEAD') { $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length) }

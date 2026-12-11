@@ -10,28 +10,8 @@
   :root{color-scheme:light dark;--bg:#f2f2f7;--text:#1c1c1e;--text2:#6c6c70;--card:#fff;--line:rgba(60,60,67,.18);--green:#28b94d}
   @media (prefers-color-scheme:dark){:root{--bg:#0b0b0d;--text:#f5f5f7;--text2:#98989f;--card:#1c1c1e;--line:rgba(255,255,255,.14)}}
   *{box-sizing:border-box}
-  html,body{margin:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1200px 700px at 20% -10%,color-mix(in srgb,var(--green) 18%,transparent),transparent 60%),var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
-  .wrap{max-width:980px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20px 8px}
-  .back{display:inline-block;margin:6px 0 0;font-size:14px;text-decoration:none}
-  .hero h1{font-size:clamp(32px,6vw,48px);margin:18px 0 10px}
-  .hero p{max-width:620px;font-size:clamp(15px,2.2vw,18px)}
-  .install h2,.pv-h{font-size:clamp(22px,4vw,30px);letter-spacing:-.025em;margin:34px 0 16px}
-  .icards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-  .icard{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:24px}
-  .icard.me{outline:3px solid var(--green);outline-offset:2px}
-  .tag{align-self:flex-start;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#1c8a38;background:color-mix(in srgb,var(--green) 16%,transparent);padding:5px 10px;border-radius:999px}
-  .icard h3{margin:2px 0 0;font-size:22px;letter-spacing:-.02em}
-  .icard p{margin:0;font-size:15px}
-  .icard li{display:list-item;font-size:15px}
-  .icard li::before{content:none}
-  .icard ol{margin:0;padding-left:20px;color:var(--text2);line-height:1.65;font-size:15px}
-  .icard .small{font-size:13px}
-  .btn{align-self:flex-start;display:inline-flex;align-items:center;margin-top:6px;padding:12px 20px;border-radius:14px;background:var(--green);color:#052e12;font-weight:700;text-decoration:none}
-  .btn.alt{background:var(--card);color:var(--text);border:1px solid var(--line)}
-  .btn:focus-visible,.back:focus-visible{outline:3px solid #1c8a38;outline-offset:3px}
-  .row-btns{display:flex;gap:10px;flex-wrap:wrap}
-  .preview{display:flex;align-items:center;justify-content:center;gap:clamp(24px,6vw,96px);padding:24px;min-height:100vh;min-height:100dvh}
+  html,body{height:100%;margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1200px 700px at 20% -10%,color-mix(in srgb,var(--green) 18%,transparent),transparent 60%),var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;gap:clamp(24px,6vw,96px);padding:24px;overflow:hidden;-webkit-font-smoothing:antialiased}
   .info{max-width:340px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em}
   .brand i{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#4be07a,#1fae45);color:#052e12;font-style:normal;font-weight:800}
@@ -72,48 +52,24 @@
   .phone.android::before{left:auto;right:-5px;top:180px;height:70px;box-shadow:none}
   .phone.android::after{display:none}
   @media (max-width:860px){.info{display:none}}
-  @media (max-width:600px){.preview{display:none}.pv-h{display:none}}
 </style>
 </head>
 <body>
-
-<header class="wrap hero">
-  <a class="back" href="../index.html">← Inicio</a>
-  <div class="brand" style="margin-top:18px"><i>E</i>EduSync · Móvil</div>
-  <h1>EduSync en tu celular</h1>
-  <p>Instala la app en Android o iPhone. Abajo puedes ver cómo se ve dentro de un teléfono y probarla.</p>
-</header>
-<section class="wrap install" id="instalar">
-  <h2>Instálala en tu celular</h2>
-  <div class="icards">
-    <article class="icard" id="c-android">
-      <span class="tag">Android</span>
-      <h3>App para Android</h3>
-      <p>Descarga el APK, ábrelo y permite instalar desde esta fuente. Los recordatorios suenan <b>aunque la app esté cerrada</b>, el botón Atrás funciona y tiene vibración.</p>
-      <p class="small">Sin descargar nada: abre la app en Chrome y toca ⋮ → «Instalar aplicación».</p>
-      <div class="row-btns"><a class="btn" href="https://github.com/quispeyuber06-tech/EduSync-UX/releases/download/latest-apk/EduSync.apk">Descargar EduSync.apk</a><a class="btn alt" href="../web/index.html">Abrir en Chrome</a></div>
-    </article>
-    <article class="icard" id="c-ios">
-      <span class="tag">iPhone y iPad</span>
-      <h3>Instalar desde Safari</h3>
-      <ol><li>Abre <b>EduSync</b> en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (cuadrado con flecha).</li><li>Elige <b>Añadir a pantalla de inicio</b>.</li></ol>
-      <p class="small">Apple solo permite apps fuera de la App Store con una cuenta de desarrollador y una Mac, así que en iPhone se instala como app web: pantalla completa, icono propio y avisos (iOS 16.4 o superior).</p>
-      <div class="row-btns"><a class="btn" href="../web/index.html">Abrir en Safari</a></div>
-    </article>
-  </div>
-</section>
-<div class="wrap" style="padding-bottom:0"><h2 class="pv-h">Vista de celular</h2></div>
-<div class="preview" id="vista"><section class="info">
+<script>
+  /* En un celular de verdad no hace falta el marco: se abre la app a pantalla completa. */
+  if (matchMedia('(max-width:600px)').matches || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700)) location.replace('../web/index.html');
+</script>
+<section class="info">
   <div class="brand"><i>E</i>EduSync</div>
-  <h2 style="font-size:26px;line-height:1.1;letter-spacing:-.03em;margin:22px 0 10px">Pruébala aquí</h2>
-  <p>Así se ve y se usa EduSync en un teléfono. Es la misma app, adaptada a pantalla táctil, y funciona de verdad: puedes registrarte, crear tareas y probar los avisos.</p>
+  <h1>Versión móvil</h1>
+  <p>Inicia sesión y usa EduSync como en tu teléfono: tareas, trabajos grupales y exámenes.</p>
   <div class="seg" role="tablist" aria-label="Modelo de teléfono">
     <button type="button" class="on" data-dev="ios" role="tab" aria-selected="true">iPhone</button>
     <button type="button" data-dev="android" role="tab" aria-selected="false">Android</button>
   </div>
   <ul>
     <li><span><b>Isla dinámica y zonas seguras.</b> El contenido nunca queda tapado por la isla, la cámara o la barra de inicio.</span></li>
-    <li><span><b>Es la app real.</b> También puedes abrirla <a href="../web/index.html">a pantalla completa</a>.</span></li>
+    <li><span><b>Sin marco.</b> En un celular real se abre la app directamente, a pantalla completa.</span></li>
   </ul>
 </section>
 <main class="stage">
@@ -132,10 +88,8 @@
     </div>
   </div>
 </main>
-</div>
 <script>
 (function(){
-  var ua=navigator.userAgent, ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), mine=document.getElementById(/android/i.test(ua)?'c-android':ios?'c-ios':'x'); if(mine) mine.classList.add('me');
   var phone=document.getElementById('phone'), frame=document.getElementById('app'), st=document.getElementById('status'), home=document.getElementById('home');
   function fit(){ var h=phone.offsetHeight+16, w=phone.offsetWidth+16, k=Math.min(1,(innerHeight-16)/h); phone.style.transform=k<1?'scale('+k+')':''; phone.parentNode.style.height=(phone.offsetHeight*Math.min(1,k))+'px'; phone.parentNode.style.width=(phone.offsetWidth*Math.min(1,k))+'px'; }
   function clock(){ var d=new Date(); document.getElementById('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }

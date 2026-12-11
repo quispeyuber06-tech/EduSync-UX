@@ -87,7 +87,7 @@ La misma app está adaptada a pantalla táctil y se puede **instalar como app** 
 |---|---|---|
 | Cómo se instala | **APK** de la pestaña [Releases](https://github.com/quispeyuber06-tech/EduSync-UX/releases/tag/latest-apk) (app nativa con Capacitor) o Chrome → ⋮ → *Instalar aplicación* | Safari → Compartir → *Añadir a pantalla de inicio* (app web instalada) |
 | Avisos | La app nativa programa los avisos en el sistema: suenan **con la app cerrada** | Avisos del sistema con la app abierta o en segundo plano (iOS 16.4+) |
-| Propio de la plataforma | Botón **Atrás** del teléfono, vibración, barra de estado según el tema, accesos directos al mantener pulsado el icono, número de avisos en el icono | Zonas seguras / isla dinámica, guía de instalación en Safari, número de avisos en el icono (instalada) |
+| Propio de la plataforma | Botón **Atrás** del teléfono, vibración, barra de estado según el tema, accesos directos al mantener pulsado el icono, número de avisos en el icono | Zonas seguras / isla dinámica, número de avisos en el icono (instalada) |
 
 El APK se construye solo en GitHub (**Actions → Android APK**) a partir de `web/` y de `movil/app-android/`; no hace falta instalar Android Studio. Es un APK de depuración (firmado con la clave de depuración): al abrirlo, Android pide permitir la instalación desde esa fuente. Para publicarlo en Google Play habría que firmarlo con una clave propia.
 
@@ -99,7 +99,7 @@ web/                       la app (index.html · styles.css · app.js · sw.js �
 web/EduSync.html           versión de un solo archivo
 movil/app-android/         app de Android (Capacitor): configuración, iconos y pantalla de inicio
 .github/workflows/         construcción automática del APK
-movil/index.html           sección móvil: instalar en Android / iPhone y vista de celular
+movil/index.html           sección móvil: la app dentro de un teléfono (iPhone / Android)
 servidor.ps1               servidor local con base de datos (Windows)
 Iniciar-EduSync.bat        doble clic para abrir todo en http://localhost
 datos/                     se crea sola; NO se versiona

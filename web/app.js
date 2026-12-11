@@ -305,7 +305,6 @@ const PLAT = NATIVE ? ((CAP.getPlatform && CAP.getPlatform()) || 'android')
   : /android/i.test(UA) ? 'android'
   : (/iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios' : 'web';
 const STANDALONE = NATIVE || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const APK_URL = 'https://github.com/quispeyuber06-tech/EduSync-UX/releases/download/latest-apk/EduSync.apk';
 document.documentElement.classList.add('plat-' + PLAT);
 if (NATIVE) document.documentElement.classList.add('is-native');
 if (STANDALONE) document.documentElement.classList.add('is-app');
@@ -389,24 +388,6 @@ function nativeInit() {
     try { A.addListener('appStateChange', s => { if (s && s.isActive) { checkReminders(); refreshNativePerm(); } }); } catch (e) { /* noop */ }
   }
 }
-let deferredInstall = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (ui.mode === 'app' && ui.route.name === 'perfil' && !$('#dlg').open) refreshView(); });
-addEventListener('appinstalled', () => { deferredInstall = null; toast('EduSync instalada en tu pantalla de inicio'); if (ui.mode === 'app') refreshView(); });
-function installCard() {
-  if (IS_EMBED) return '';
-  const head = (icn, t, p) => `<div class="inst-h"><span class="ti-ic t-task">${ic(icn, 22)}</span><div class="grow"><h2>${t}</h2><p class="muted">${p}</p></div></div>`;
-  let h;
-  if (NATIVE) h = head('check', `App de ${PLAT === 'ios' ? 'iPhone' : 'Android'} instalada`, PLAT === 'android' ? 'Los recordatorios llegan aunque la app esté cerrada, el botón Atrás del teléfono funciona y la barra de estado sigue el tema.' : 'Estás usando la app instalada en tu iPhone.');
-  else if (STANDALONE) h = head('check', 'Instalada en tu pantalla de inicio', PLAT === 'ios' ? 'Ábrela desde su icono. Los avisos llegan mientras esté abierta o en segundo plano.' : 'Ábrela desde su icono. Mantén pulsado el icono para ver los accesos directos.');
-  else if (PLAT === 'android') h = head('download','Instala EduSync en tu Android', 'Se abre a pantalla completa, con su icono y accesos directos. La app descargable (APK) además avisa con la app cerrada.')
-    + `<div class="inst-a">${deferredInstall ? `<button class="btn primary" data-act="pwa-install">Instalar desde el navegador</button>` : `<p class="hint">En Chrome toca ⋮ y elige «Instalar aplicación».</p>`}<a class="btn gray" href="${APK_URL}">Descargar app (APK)</a></div>`;
-  else if (PLAT === 'ios') h = head('download','Instala EduSync en tu iPhone', 'Apple no permite instalar apps fuera de la App Store, pero así queda como una app más:')
-    + `<ol class="steps"><li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadrado con una flecha hacia arriba).</li><li>Elige <b>Añadir a pantalla de inicio</b> y luego <b>Añadir</b>.</li><li>Abre EduSync desde su icono y activa los avisos en Notificaciones.</li></ol>`;
-  else if (deferredInstall) h = head('download','Instala EduSync en este equipo', 'Se abre en su propia ventana, como una app.') + `<div class="inst-a"><button class="btn primary" data-act="pwa-install">Instalar</button></div>`;
-  else return '';
-  return `<h2 class="grp-h">Instalar</h2><section class="card pad inst">${h}</section>`;
-}
-
 /* ---------------------------------------------------------- tema */
 function applyTheme() {
   const pref = store.get(THEME_KEY) || 'auto';
@@ -830,7 +811,12 @@ views.inicio = () => {
   const dayItems = items.filter(i => i.date === ui.day).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
   const upcoming = items.filter(i => !i.done && i.date >= t && i.date !== ui.day).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || '')).slice(0, 5);
   const mid = parse(days[3]);
-  return `${pageHead(`${greet}, ${esc(first(u.name))}`, up1(fmtLong(t)))}
+  /* Bienvenida: "te echamos de menos" si pasó más de un día desde la última visita, y qué tienes pendiente */
+  if (ui.visitFor !== sid()) { const s = d.settings, lv = s.lastVisit; ui.away = !!lv && Date.now() - lv > 864e5; ui.firstVisit = !lv; ui.visitFor = sid(); s.lastVisit = Date.now(); save(); }
+  const parts = []; if (pending.length) parts.push(plural(pending.length, 'tarea pendiente', 'tareas pendientes')); if (activeG.length) parts.push(plural(activeG.length, 'trabajo grupal en curso', 'trabajos grupales en curso'));
+  const lead = ui.firstVisit ? '¡Te damos la bienvenida a EduSync!' : ui.away ? 'Te echamos de menos.' : '¡Qué bueno verte de nuevo!';
+  const welcome = parts.length ? `${lead} Tienes ${parts.join(' y ')}.` : `${lead} Estás al día, sin pendientes.`;
+  return `${pageHead(`${greet}, ${esc(first(u.name))}`, `${welcome}<br>${up1(fmtLong(t))}`)}
   <section class="tiles" aria-label="Resumen">
     <a class="tile mint" href="#/tareas"><span class="n">${pending.length}</span><span class="l">Tareas pendientes</span><small>${today ? plural(today, 'vence hoy', 'vencen hoy') : late ? plural(late, 'vencida', 'vencidas') : 'Todo al día'}</small></a>
     <a class="tile" href="#/grupos"><span class="n">${activeG.length}</span><span class="l">Trabajos grupales</span><small>${activeG.length ? 'Próximo: ' + rel(activeG.slice().sort((a, b) => a.due.localeCompare(b.due))[0].due).toLowerCase() : 'Sin pendientes'}</small></a>
@@ -1277,7 +1263,6 @@ views.perfil = () => {
     <div class="pstats"><div><b>${d.tasks.filter(t => t.done).length}</b><small>Tareas hechas</small></div><div><b>${d.groups.length}</b><small>Trabajos</small></div><div><b>${d.exams.length}</b><small>Exámenes</small></div></div>
     <button class="btn gray block" data-act="profile-edit">${ic('edit', 17)} Editar perfil</button></section>
   <div><h2 class="grp-h">Apariencia</h2><div class="card pad"><div class="seg full">${[['auto', 'Automático', 'half'], ['light', 'Claro', 'sun'], ['dark', 'Oscuro', 'moon']].map(([k, l, i]) => `<button type="button" class="${pref === k ? 'on' : ''}" data-act="theme" data-v="${k}">${ic(i, 16)} ${l}</button>`).join('')}</div></div>
-    ${installCard()}
     <h2 class="grp-h">General</h2><div class="list menu">
       <a class="row" href="#/cursos"><span class="ti-ic t-task">${ic('book', 19)}</span><span class="grow"><b>Mis cursos</b></span><span class="muted">${d.courses.length}</span>${ic('chevR', 16)}</a>
       <a class="row" href="#/notificaciones"><span class="ti-ic t-exam">${ic('bell', 19)}</span><span class="grow"><b>Notificaciones</b></span><span class="muted">${unread() ? plural(unread(), 'nueva', 'nuevas') : ''}</span>${ic('chevR', 16)}</a>
@@ -1444,11 +1429,6 @@ acts['dlg-close'] = () => closeDlg();
 acts['dlg-dismiss'] = () => dismissDlg();
 acts['dlg-go'] = el => { const h = el.dataset.href; closeDlg(); nav(h); };
 acts['confirm-ok'] = () => { const fn = ui.confirm; closeDlg(); if (fn) fn(); };
-acts['pwa-install'] = async () => {
-  if (!deferredInstall) return;
-  try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch (e) { /* cancelado */ }
-  deferredInstall = null; if (ui.mode === 'app') refreshView();
-};
 acts['toggle-pass'] = el => { const i = el.parentElement.querySelector('input'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; el.innerHTML = ic(show ? 'eyeOff' : 'eye', 18); };
 
 document.addEventListener('click', e => {

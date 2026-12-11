@@ -110,6 +110,9 @@ a{color:inherit;text-decoration:none}
 .top-a{margin-left:auto;display:flex;align-items:center;gap:12px}
 .top-a .icon-btn .badge{border-color:var(--card)}
 #view{max-width:1120px;margin:0 auto;padding:6px 32px 72px;outline:0}
+/* La pantalla de acceso ocupa todo el ancho (no queda dentro del contenedor de 1120 px) */
+@media (min-width:901px){#view:has(>.auth-page){max-width:none;padding:0}}
+
 .view-in{animation:viewin .35s var(--ease)}
 @keyframes viewin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .tabbar{display:none}
@@ -427,8 +430,8 @@ button.bc-cell:hover{background:var(--fill2)}
 .auth-card .sub{color:var(--text2);margin-bottom:24px;line-height:1.5}
 .auth-card .back{margin-left:-8px}
 .auth-card .brand{margin-bottom:22px}
-.done{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
-.done .sub{margin-bottom:12px}
+.auth-card .done{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.auth-card .done .sub{margin-bottom:12px}
 .check-big{width:96px;height:96px;border-radius:50%;background:var(--accent-t);display:grid;place-items:center;animation:pop .55s var(--ease)}
 .check-big svg{width:56px;height:56px;fill:none;stroke:var(--accent-d);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .check-big circle{stroke:var(--accent);opacity:.35;stroke-width:2}

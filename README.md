@@ -46,7 +46,7 @@ Además: Inicio (resumen del día), Calendario, Cursos, Notificaciones y Perfil.
 
 **Notificaciones**
 - Tareas (con el recordatorio que el usuario elija), exámenes (1 semana, 3 días, 1 día y el mismo día), entrega de trabajos grupales y resumen diario opcional.
-- Aviso dentro de la app (tarjeta) + notificación del navegador/sistema + contador en el título de la pestaña.
+- Aviso dentro de la app (tarjeta) + notificación del navegador/sistema + número de avisos en el icono de la app instalada (donde el sistema lo permite).
 - **Sonido propio de tres notas** con timbre de campanilla, parecido en estilo a los avisos de iOS. No es un archivo de Apple: se genera con la Web Audio API. Se puede apagar y probar desde *Notificaciones*.
 
 **Accesibilidad**

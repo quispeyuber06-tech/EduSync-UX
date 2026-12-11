@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>EduSync · Tareas, trabajos grupales y exámenes</title>
+  <title>EduSync</title>
   <meta name="description" content="EduSync: organiza tus tareas, trabajos grupales y exámenes con calendario, progreso y recordatorios.">
   <meta name="theme-color" content="#f5f5f7">
   <meta name="color-scheme" content="light dark">
@@ -1070,7 +1070,7 @@ function renderAll(anim) {
   if (ui.mode !== want) { mountRoot(want); ui.mode = want; }
   renderView(anim);
   if (want === 'app') updateChrome();
-  document.title = `${unreadPrefix()}${TITLES[ui.route.name] || 'EduSync'} · EduSync`;
+  document.title = 'EduSync';
   if (anim) { window.scrollTo(0, 0); const h = $('#view h1, #view .auth-card h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
 }
 const unreadPrefix = () => (unread() ? `(${unread()}) ` : '');
@@ -1084,7 +1084,7 @@ function renderView(anim) {
   if (!anim) window.scrollTo(0, y);
 }
 const after = {};
-function refreshView() { if (ui.mode) { renderView(false); if (ui.mode === 'app') updateChrome(); document.title = `${unreadPrefix()}${TITLES[ui.route.name] || 'EduSync'} · EduSync`; } }
+function refreshView() { if (ui.mode) { renderView(false); if (ui.mode === 'app') updateChrome(); document.title = 'EduSync'; } }
 function refresh() { if (ui.fk && $('#dlg').open) showForm(); else refreshView(); }
 function fail(er) {
   ui.errors = er; refresh();
@@ -1905,7 +1905,7 @@ function storageInfo() {
   return `<div class="st-row"><span class="st-dot warn"></span><div><b>Guardado en este dispositivo</b><p class="muted">${hosted ? 'Tu cuenta y tus datos se guardan solo en este navegador de este dispositivo: no se envían a ningún servidor. Si borras los datos del navegador, se pierden.' : 'Tu cuenta y tus datos se guardan solo en este navegador. Para guardarlos en la base de datos abre EduSync con <b>Iniciar-EduSync.bat</b>.'}</p></div></div>`;
 }
 acts.theme = el => { store.set(THEME_KEY, el.dataset.v); applyTheme(); refreshView(); };
-acts.logout = () => confirmBox({ title: '¿Cerrar sesión?', text: 'Tendrás que ingresar tu correo y contraseña para volver a entrar.', ok: 'Cerrar sesión', danger: true, icon: 'logout', fn: () => { endSession(); ui.mode = ''; toast('Sesión cerrada'); nav('#/login'); document.title = 'Iniciar sesión · EduSync'; } });
+acts.logout = () => confirmBox({ title: '¿Cerrar sesión?', text: 'Tendrás que ingresar tu correo y contraseña para volver a entrar.', ok: 'Cerrar sesión', danger: true, icon: 'logout', fn: () => { endSession(); ui.mode = ''; toast('Sesión cerrada'); nav('#/login'); document.title = 'EduSync'; } });
 acts['reset-demo'] = () => confirmBox({ title: '¿Cargar datos de ejemplo?', text: 'Se reemplazarán tus cursos, tareas, trabajos y exámenes por datos de ejemplo. Tu perfil y tu cuenta no cambian.', ok: 'Cargar ejemplo', danger: true, icon: 'refresh', fn: () => { db.data[sid()] = seedData(); save(); toast('Datos de ejemplo cargados'); refreshView(); } });
 const sOpts = (arr, v) => arr.map(([k, l]) => `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('');
 acts['profile-edit'] = () => { const u = me();
@@ -1989,7 +1989,7 @@ async function notify(o) {
   if (!away || !native || o.force) toastNote(o);
   chime();
   if (ui.mode === 'app' && !$('#dlg').open && ['inicio', 'notificaciones'].includes(ui.route.name)) refreshView(); else if (ui.mode === 'app') updateChrome();
-  document.title = `${unreadPrefix()}${TITLES[ui.route.name] || 'EduSync'} · EduSync`;
+  document.title = 'EduSync';
 }
 function lockScreen(o) {
   const n = new Date(), hm = `${pad(n.getHours())}:${pad(n.getMinutes())}`;

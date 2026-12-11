@@ -3,6 +3,7 @@ name: Android APK
 # Construye la app de Android (Capacitor) a partir de la carpeta web/ y la publica
 # en Releases como "EduSync.apk". Todo lo de la app de Android vive en movil/app-android/.
 # Se ejecuta en cada cambio de la app o a mano desde Actions -> Android APK -> Run workflow.
+# (Si falla por un corte de red al bajar Gradle, basta con volver a ejecutarlo.)
 on:
   push:
     branches: [main]

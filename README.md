@@ -1,6 +1,6 @@
 # EduSync · Proyecto de UX / Diseño de experiencia de usuario
 
-**Ver en línea:** https://quispeyuber06-tech.github.io/EduSync-UX/ · [Versión web](https://quispeyuber06-tech.github.io/EduSync-UX/web/) · [Versión móvil](https://quispeyuber06-tech.github.io/EduSync-UX/movil/)
+**Abrir EduSync:** https://quispeyuber06-tech.github.io/EduSync-UX/ (te lleva directo a iniciar sesión)
 
 **EduSync** es una aplicación web para estudiantes universitarios que reúne en un solo lugar sus **tareas**, **trabajos grupales** y **exámenes**, con calendario, progreso y recordatorios. Se construyó a partir de un wireframe y está hecha solo con **HTML, CSS y JavaScript** (sin librerías ni frameworks).
 
@@ -94,7 +94,7 @@ El APK se construye solo en GitHub (**Actions → Android APK**) a partir de `we
 ## 6. Estructura
 
 ```
-index.html                 página de inicio: elegir versión web o versión móvil
+index.html                 abre EduSync directo (redirige a web/index.html)
 web/                       la app (index.html · styles.css · app.js · sw.js · manifest · icons/)
 web/EduSync.html           versión de un solo archivo
 movil/app-android/         app de Android (Capacitor): configuración, iconos y pantalla de inicio

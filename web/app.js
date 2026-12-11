@@ -647,7 +647,33 @@ forms.login = async () => {
 acts['demo-login'] = () => { startSession('u_demo', true); ui.form = {}; toast('Sesión iniciada con la cuenta demo'); nav('#/inicio'); };
 
 /* ---- datos académicos (todos obligatorios) ---- */
-const UNIS = ['Universidad Nacional Mayor de San Marcos', 'Pontificia Universidad Católica del Perú', 'Universidad Nacional de Ingeniería', 'Universidad Nacional Agraria La Molina', 'Universidad Nacional de San Antonio Abad del Cusco', 'Universidad Nacional de San Agustín de Arequipa', 'Universidad Nacional de Trujillo', 'Universidad Peruana de Ciencias Aplicadas', 'Universidad de Lima', 'Universidad de San Martín de Porres', 'Universidad Tecnológica del Perú', 'Universidad Continental', 'Universidad Andina del Cusco', 'Universidad César Vallejo', 'Universidad Privada del Norte', 'Universidad Peruana Cayetano Heredia', 'Universidad del Pacífico'];
+const UNIS_RAW = [
+  'Universidad Peruana Los Andes (UPLA)',
+  /* Universidades públicas */
+  'Universidad Nacional Mayor de San Marcos (UNMSM)', 'Universidad Nacional de Ingeniería (UNI)', 'Universidad Nacional Agraria La Molina (UNALM)', 'Universidad Nacional Federico Villarreal (UNFV)',
+  'Universidad Nacional del Callao (UNAC)', 'Universidad Nacional de Educación Enrique Guzmán y Valle (La Cantuta)', 'Universidad Nacional José Faustino Sánchez Carrión (UNJFSC)',
+  'Universidad Nacional Tecnológica de Lima Sur (UNTELS)', 'Universidad Nacional de Barranca (UNAB)', 'Universidad Nacional de Cañete (UNDC)',
+  'Universidad Nacional del Centro del Perú (UNCP)', 'Universidad Nacional Hermilio Valdizán (UNHEVAL)', 'Universidad Nacional Daniel Alomía Robles (UNDAR)', 'Universidad Nacional Autónoma Altoandina de Tarma (UNAAT)',
+  'Universidad Nacional San Luis Gonzaga (UNICA)', 'Universidad Nacional de San Cristóbal de Huamanga (UNSCH)', 'Universidad Nacional de Huancavelica (UNH)', 'Universidad Nacional José María Arguedas (UNAJMA)', 'Universidad Nacional Micaela Bastidas de Apurímac (UNAMBA)',
+  'Universidad Nacional de San Antonio Abad del Cusco (UNSAAC)', 'Universidad Nacional Intercultural de Quillabamba (UNIQ)', 'Universidad Nacional Amazónica de Madre de Dios (UNAMAD)',
+  'Universidad Nacional de San Agustín de Arequipa (UNSA)', 'Universidad Nacional de Moquegua (UNAM)', 'Universidad Nacional Jorge Basadre Grohmann (UNJBG)',
+  'Universidad Nacional del Altiplano (UNA Puno)', 'Universidad Nacional de Juliaca (UNAJ)',
+  'Universidad Nacional de Trujillo (UNT)', 'Universidad Nacional del Santa (UNS)', 'Universidad Nacional Pedro Ruiz Gallo (UNPRG)', 'Universidad Nacional de Piura (UNP)', 'Universidad Nacional de Tumbes (UNTUMBES)', 'Universidad Nacional de Frontera (UNF)',
+  'Universidad Nacional de Cajamarca (UNC)', 'Universidad Nacional de Jaén (UNJ)', 'Universidad Nacional Autónoma de Chota (UNACH)',
+  'Universidad Nacional Toribio Rodríguez de Mendoza de Amazonas (UNTRM)', 'Universidad Nacional de San Martín (UNSM)', 'Universidad Nacional de la Amazonía Peruana (UNAP)', 'Universidad Nacional de Ucayali (UNU)',
+  'Universidad Nacional Santiago Antúnez de Mayolo (UNASAM)',
+  /* Universidades privadas */
+  'Pontificia Universidad Católica del Perú (PUCP)', 'Universidad Peruana Cayetano Heredia (UPCH)', 'Universidad del Pacífico (UP)', 'Universidad de Lima (ULima)', 'Universidad de San Martín de Porres (USMP)',
+  'Universidad Peruana de Ciencias Aplicadas (UPC)', 'Universidad ESAN', 'Universidad San Ignacio de Loyola (USIL)', 'Universidad Tecnológica del Perú (UTP)', 'Universidad Continental (UC)',
+  'Universidad Andina del Cusco (UAC)', 'Universidad Tecnológica de los Andes (UTEA)', 'Universidad César Vallejo (UCV)', 'Universidad Privada del Norte (UPN)', 'Universidad Privada Antenor Orrego (UPAO)',
+  'Universidad Católica de Santa María (UCSM)', 'Universidad Católica San Pablo (UCSP)', 'Universidad Católica Santo Toribio de Mogrovejo (USAT)', 'Universidad Católica Sedes Sapientiae (UCSS)', 'Universidad Católica de Trujillo Benedicto XVI (UCT)',
+  'Universidad Católica Los Ángeles de Chimbote (ULADECH)', 'Universidad Ricardo Palma (URP)', 'Universidad Femenina del Sagrado Corazón (UNIFE)', 'Universidad Científica del Sur (UCSUR)', 'Universidad Peruana Unión (UPeU)',
+  'Universidad Autónoma del Perú', 'Universidad Privada San Juan Bautista (UPSJB)', 'Universidad Norbert Wiener (UPNW)', 'Universidad Alas Peruanas (UAP)', 'Universidad Inca Garcilaso de la Vega (UIGV)',
+  'Universidad Privada de Tacna (UPT)', 'Universidad Señor de Sipán (USS)', 'Universidad de Huánuco (UDH)', 'Universidad de Piura (UDEP)', 'Universidad de Ciencias y Humanidades (UCH)',
+  'Universidad de Ciencias y Artes de América Latina (UCAL)', 'Universidad Peruana de Ciencias e Informática (UPCI)', 'Universidad Peruana de las Américas', 'Universidad Privada Telesup', 'Universidad Marcelino Champagnat',
+  'Universidad Le Cordon Bleu', 'Universidad Peruana Austral del Cusco', 'Universidad Privada de Pucallpa'
+];
+const UNIS = [UNIS_RAW[0]].concat(UNIS_RAW.slice(1).sort((a, b) => a.localeCompare(b, 'es')));
 const CAREERS = ['Administración', 'Arquitectura', 'Contabilidad', 'Derecho', 'Economía', 'Educación', 'Enfermería', 'Psicología', 'Medicina Humana', 'Ingeniería Civil', 'Ingeniería de Sistemas', 'Ingeniería de Software', 'Ingeniería Industrial', 'Ingeniería Mecánica', 'Ingeniería Electrónica', 'Ingeniería Ambiental', 'Comunicación', 'Marketing', 'Turismo', 'Odontología', 'Veterinaria', 'Agronomía', 'Biología', 'Química', 'Matemática', 'Física'];
 const CYCLES = [['', 'Elige tu ciclo'], ...Array.from({ length: 12 }, (_, i) => [String(i + 1), `${i + 1}.º ciclo`]), ['egr', 'Egresado/a']];
 const cycleName = c => (CYCLES.find(x => x[0] === String(c)) || [0, ''])[1];
@@ -667,7 +693,7 @@ function profileErrors(f) {
 }
 const isComplete = u => !!u && !Object.keys(profileErrors(u)).length;
 const dataLists = () => `<datalist id="dl-uni">${UNIS.map(x => `<option value="${esc(x)}">`).join('')}</datalist><datalist id="dl-car">${CAREERS.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
-const academicFields = () => `${field({ id: 'uni', label: 'Universidad', icon: 'cap', ph: 'Ej. Universidad Nacional de San Antonio Abad del Cusco', auto: 'organization', list: 'dl-uni', max: 120 })}
+const academicFields = () => `${field({ id: 'uni', label: 'Universidad', icon: 'cap', ph: 'Escribe o elige tu universidad (ej. UPLA)', auto: 'organization', list: 'dl-uni', max: 120 })}
     ${field({ id: 'career', label: 'Carrera', icon: 'book', ph: 'Ej. Ingeniería de Sistemas', auto: 'off', list: 'dl-car', max: 80 })}
     ${field({ id: 'cycle', label: 'Ciclo o semestre', icon: 'calendar', opts: CYCLES })}${dataLists()}`;
 

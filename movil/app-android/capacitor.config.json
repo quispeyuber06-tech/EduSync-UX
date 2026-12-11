@@ -1,7 +1,7 @@
 {
   "appId": "com.edusync.app",
   "appName": "EduSync",
-  "webDir": "web",
+  "webDir": "../../web",
   "server": { "androidScheme": "https" },
   "android": { "backgroundColor": "#34C759" }
 }

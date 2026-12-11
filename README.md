@@ -89,18 +89,17 @@ La misma app está adaptada a pantalla táctil y se puede **instalar como app** 
 | Avisos | La app nativa programa los avisos en el sistema: suenan **con la app cerrada** | Avisos del sistema con la app abierta o en segundo plano (iOS 16.4+) |
 | Propio de la plataforma | Botón **Atrás** del teléfono, vibración, barra de estado según el tema, accesos directos al mantener pulsado el icono, número de avisos en el icono | Zonas seguras / isla dinámica, guía de instalación en Safari, número de avisos en el icono (instalada) |
 
-El APK se construye solo en GitHub (**Actions → Android APK**) a partir de `web/`, `android-res/` y `capacitor.config.json`; no hace falta instalar Android Studio. Es un APK de depuración (firmado con la clave de depuración): al abrirlo, Android pide permitir la instalación desde esa fuente. Para publicarlo en Google Play habría que firmarlo con una clave propia.
+El APK se construye solo en GitHub (**Actions → Android APK**) a partir de `web/` y de `movil/app-android/`; no hace falta instalar Android Studio. Es un APK de depuración (firmado con la clave de depuración): al abrirlo, Android pide permitir la instalación desde esa fuente. Para publicarlo en Google Play habría que firmarlo con una clave propia.
 
 ## 6. Estructura
 
 ```
-index.html                 página de inicio: elegir versión web o móvil
+index.html                 página de inicio: elegir versión web o versión móvil
 web/                       la app (index.html · styles.css · app.js · sw.js · manifest · icons/)
 web/EduSync.html           versión de un solo archivo
-android-res/                iconos, pantalla de inicio y recursos de la app de Android
-capacitor.config.json      configuración de la app de Android (Capacitor)
+movil/app-android/         app de Android (Capacitor): configuración, iconos y pantalla de inicio
 .github/workflows/         construcción automática del APK
-movil/index.html           vista de celular (marco iPhone con isla dinámica / Android)
+movil/index.html           sección móvil: instalar en Android / iPhone y vista de celular
 servidor.ps1               servidor local con base de datos (Windows)
 Iniciar-EduSync.bat        doble clic para abrir todo en http://localhost
 datos/                     se crea sola; NO se versiona

@@ -1,16 +1,14 @@
 name: Android APK
 
 # Construye la app de Android (Capacitor) a partir de la carpeta web/ y la publica
-# en Releases como "EduSync.apk". Se ejecuta en cada cambio de la app o a mano
-# desde la pestaña Actions -> Android APK -> Run workflow.
+# en Releases como "EduSync.apk". Todo lo de la app de Android vive en movil/app-android/.
+# Se ejecuta en cada cambio de la app o a mano desde Actions -> Android APK -> Run workflow.
 on:
   push:
     branches: [main]
     paths:
       - 'web/**'
-      - 'android-res/**'
-      - 'package.json'
-      - 'capacitor.config.json'
+      - 'movil/app-android/**'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
@@ -20,6 +18,10 @@ permissions:
 concurrency:
   group: android-apk
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: movil/app-android
 
 jobs:
   build:
@@ -46,8 +48,8 @@ jobs:
       - name: Personalizar (iconos, pantalla de inicio, permisos, version)
         run: |
           RES=android/app/src/main/res
-          cp -r android-res/. "$RES/"
-          find "$RES" -name 'splash.png' -exec cp android-res/drawable/splash.png {} \;
+          cp -r recursos/. "$RES/"
+          find "$RES" -name 'splash.png' -exec cp recursos/drawable/splash.png {} \;
           MANIFEST=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n    <application#' "$MANIFEST"
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
@@ -58,13 +60,13 @@ jobs:
         run: npx cap sync android
 
       - name: Compilar el APK
-        working-directory: android
+        working-directory: movil/app-android/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
       - name: Guardar el APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk EduSync.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/EduSync.apk"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -72,6 +74,7 @@ jobs:
           path: EduSync.apk
 
       - name: Publicar en Releases
+        working-directory: ${{ github.workspace }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

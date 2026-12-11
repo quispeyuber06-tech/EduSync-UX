@@ -6,5 +6,5 @@ Thumbs.db
 
 *.zip
 node_modules/
-android/
-ios/
+movil/app-android/android/
+movil/app-android/ios/

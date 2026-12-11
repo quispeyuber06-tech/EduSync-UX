@@ -11,6 +11,12 @@
   "background_color": "#000000",
   "theme_color": "#f5f5f7",
   "categories": ["education", "productivity"],
+  "shortcuts": [
+    { "name": "Mis tareas", "short_name": "Tareas", "url": "./#/tareas", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Trabajos grupales", "short_name": "Grupos", "url": "./#/grupos", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Exámenes", "short_name": "Exámenes", "url": "./#/examenes", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Notificaciones", "short_name": "Avisos", "url": "./#/notificaciones", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

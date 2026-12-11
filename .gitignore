@@ -1,7 +1,10 @@
-﻿datos/
+datos/
 *.bak
 *.tmp
 .DS_Store
 Thumbs.db
 
 *.zip
+node_modules/
+android/
+ios/

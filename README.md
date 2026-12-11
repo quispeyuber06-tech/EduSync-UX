@@ -79,13 +79,27 @@ La misma app está adaptada a pantalla táctil y se puede **instalar como app** 
 - **Navegación móvil:** barra de pestañas inferior, hojas que suben desde abajo (*bottom sheets*), objetivos táctiles de al menos 44 px y campos de 16 px (para que iOS no haga zoom al escribir).
 - **Instalable:** `manifest.webmanifest` (modo `standalone`, íconos 192/512 y *maskable*) y `apple-touch-icon`. iPhone: Safari → Compartir → *Agregar a inicio*. Android: Chrome → ⋮ → *Instalar app*.
 - **Vista de celular en la PC:** abre `movil/index.html` para ver la app dentro de un marco **iPhone con isla dinámica** o **Android**; es la app real, no una maqueta. En un teléfono de verdad, `movil/index.html` abre la app a pantalla completa.
-- **Límites honestos:** no es una app nativa de App Store o Google Play (eso requiere Xcode/Android Studio y cuentas de desarrollador). Para instalarla en un teléfono hay que abrirla por **HTTPS**: la dirección de GitHub Pages de arriba sirve para eso (con `localhost` solo funciona en la misma computadora). Las notificaciones en iPhone solo funcionan con la app instalada en el inicio (iOS 16.4 o superior); con la app cerrada harían falta notificaciones *push* desde un servidor.
+- **Límites honestos:** no está en App Store ni Google Play (eso requiere cuentas de desarrollador y, para iPhone, una Mac con Xcode). Para instalarla en un teléfono desde el navegador hay que abrirla por **HTTPS**: la dirección de GitHub Pages de arriba sirve para eso. En iPhone las notificaciones solo funcionan con la app instalada en el inicio (iOS 16.4 o superior) y mientras esté abierta o en segundo plano; con la app cerrada harían falta notificaciones *push* desde un servidor.
+
+### App instalable por plataforma
+
+| | **Android** | **iPhone / iPad** |
+|---|---|---|
+| Cómo se instala | **APK** de la pestaña [Releases](https://github.com/quispeyuber06-tech/EduSync-UX/releases/tag/latest-apk) (app nativa con Capacitor) o Chrome → ⋮ → *Instalar aplicación* | Safari → Compartir → *Añadir a pantalla de inicio* (app web instalada) |
+| Avisos | La app nativa programa los avisos en el sistema: suenan **con la app cerrada** | Avisos del sistema con la app abierta o en segundo plano (iOS 16.4+) |
+| Propio de la plataforma | Botón **Atrás** del teléfono, vibración, barra de estado según el tema, accesos directos al mantener pulsado el icono, número de avisos en el icono | Zonas seguras / isla dinámica, guía de instalación en Safari, número de avisos en el icono (instalada) |
+
+El APK se construye solo en GitHub (**Actions → Android APK**) a partir de `web/`, `android-res/` y `capacitor.config.json`; no hace falta instalar Android Studio. Es un APK de depuración (firmado con la clave de depuración): al abrirlo, Android pide permitir la instalación desde esa fuente. Para publicarlo en Google Play habría que firmarlo con una clave propia.
+
 ## 6. Estructura
 
 ```
 index.html                 página de inicio: elegir versión web o móvil
 web/                       la app (index.html · styles.css · app.js · sw.js · manifest · icons/)
 web/EduSync.html           versión de un solo archivo
+android-res/                iconos, pantalla de inicio y recursos de la app de Android
+capacitor.config.json      configuración de la app de Android (Capacitor)
+.github/workflows/         construcción automática del APK
 movil/index.html           vista de celular (marco iPhone con isla dinámica / Android)
 servidor.ps1               servidor local con base de datos (Windows)
 Iniciar-EduSync.bat        doble clic para abrir todo en http://localhost

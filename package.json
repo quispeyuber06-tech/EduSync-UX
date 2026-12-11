@@ -1,0 +1,17 @@
+{
+  "name": "edusync-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EduSync: app de Android (Capacitor) construida desde web/",
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor/status-bar": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

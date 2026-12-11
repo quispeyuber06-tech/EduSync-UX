@@ -1,0 +1,82 @@
+name: Android APK
+
+# Construye la app de Android (Capacitor) a partir de la carpeta web/ y la publica
+# en Releases como "EduSync.apk". Se ejecuta en cada cambio de la app o a mano
+# desde la pestaña Actions -> Android APK -> Run workflow.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'android-res/**'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Crear el proyecto de Android
+        run: npx cap add android
+
+      - name: Personalizar (iconos, pantalla de inicio, permisos, version)
+        run: |
+          RES=android/app/src/main/res
+          cp -r android-res/. "$RES/"
+          find "$RES" -name 'splash.png' -exec cp android-res/drawable/splash.png {} \;
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>\n    <application#' "$MANIFEST"
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -n "uses-permission" "$MANIFEST"
+          grep -n "versionCode\|versionName" android/app/build.gradle
+
+      - name: Copiar la web a la app
+        run: npx cap sync android
+
+      - name: Compilar el APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Guardar el APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk EduSync.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EduSync-apk
+          path: EduSync.apk
+
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest-apk --cleanup-tag --yes || true
+          gh release create latest-apk EduSync.apk \
+            --target "${{ github.sha }}" \
+            --title "EduSync para Android (APK)" \
+            --notes "App de Android de EduSync. Descarga EduSync.apk en tu celular, ábrelo y permite instalar desde esta fuente. Compilación ${{ github.run_number }}."

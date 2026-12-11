@@ -572,3 +572,13 @@ button,a,.row,.btn,.tabbar a{touch-action:manipulation}
 @media (display-mode:standalone){html{user-select:none;-webkit-user-select:none}input,textarea,[contenteditable]{user-select:text;-webkit-user-select:text}}html.embed.android{--sat:36px;--sab:18px}
 .row-between>label.check,.field>label.check{display:flex}
 @media (max-width:900px){.lockin{padding-top:calc(var(--sat) + 22px);padding-bottom:calc(26px + var(--sab))}}
+
+/* ---- instalar como app (Android / iPhone) ---- */
+.inst-h{display:flex;gap:14px;align-items:flex-start}
+.inst-h h2{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
+.inst-h p{margin:0}
+.inst-a{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.inst-a .hint{margin:0;flex:1 1 100%}
+.inst .steps{margin:14px 0 0;padding-left:22px;line-height:1.65;font-size:15px}
+.inst a.btn{text-decoration:none}
+html.is-native .gs-hint{display:none}

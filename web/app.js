@@ -130,7 +130,7 @@ const sess = {
 };
 const sid = () => sess.get() || store.get(SK);
 function startSession(id, remember) { endSession(); if (remember) store.set(SK, id); else sess.set(id); }
-function endSession() { sess.del(); store.del(SK); }
+function endSession() { sess.del(); store.del(SK); setBadge(0); syncNativeSoon(); }
 
 /* ---------------------------------------------------------- datos de ejemplo */
 function examTrig(e, n) { const d = parse(e.date); d.setHours(8, 0, 0, 0); d.setDate(d.getDate() - n); return d.getTime(); }
@@ -237,7 +237,7 @@ async function pushRemote(s) {
   if (ui.mode === 'app' && ui.route.name === 'perfil' && !$('#dlg').open) refreshView();
 }
 const flush = () => { clearTimeout(saveT); if (dirty) { dirty = false; const s = JSON.stringify(db); store.set(KEY, s); pushRemote(s); } };
-const save = () => { dirty = true; clearTimeout(saveT); saveT = setTimeout(flush, 180); };
+const save = () => { dirty = true; clearTimeout(saveT); saveT = setTimeout(flush, 180); syncNativeSoon(); };
 async function initBackend() {
   if (!/^https?:$/.test(location.protocol)) return;
   try {
@@ -290,11 +290,129 @@ const T = id => D().tasks.find(x => x.id === id);
 const G = id => D().groups.find(x => x.id === id);
 const E = id => D().exams.find(x => x.id === id);
 
+/* ---------------------------------------------------------- plataforma: Android · iOS · web
+   - App nativa de Android (Capacitor): avisos del sistema programados (suenan con la app cerrada),
+     botón Atrás, barra de estado, vibración.
+   - Android en el navegador: instalación como app (PWA), vibración, globo con el número de avisos.
+   - iPhone/iPad: instalación desde Safari (Compartir → Añadir a pantalla de inicio), zonas seguras,
+     avisos mientras la app está abierta o en segundo plano (iOS 16.4+ solo si está instalada). */
+const CAP = window.Capacitor || null;
+const NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
+const UA = navigator.userAgent || '';
+const IS_EMBED = document.documentElement.classList.contains('embed');
+const PLAT = NATIVE ? ((CAP.getPlatform && CAP.getPlatform()) || 'android')
+  : IS_EMBED ? (document.documentElement.classList.contains('android') ? 'android' : 'ios')
+  : /android/i.test(UA) ? 'android'
+  : (/iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'ios' : 'web';
+const STANDALONE = NATIVE || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const APK_URL = 'https://github.com/quispeyuber06-tech/EduSync-UX/releases/download/latest-apk/EduSync.apk';
+document.documentElement.classList.add('plat-' + PLAT);
+if (NATIVE) document.documentElement.classList.add('is-native');
+if (STANDALONE) document.documentElement.classList.add('is-app');
+const pluginCache = {};
+function plugin(n) {
+  if (!NATIVE) return null;
+  if (pluginCache[n] === undefined) { try { pluginCache[n] = (CAP.Plugins && CAP.Plugins[n]) || (CAP.registerPlugin ? CAP.registerPlugin(n) : null); } catch (e) { pluginCache[n] = null; } }
+  return pluginCache[n];
+}
+function haptic(kind) {
+  try {
+    const H = plugin('Haptics');
+    if (H) { if (kind === 'success' || kind === 'warn') H.notification({ type: kind === 'warn' ? 'WARNING' : 'SUCCESS' }); else H.impact({ style: 'LIGHT' }); return; }
+    if (PLAT === 'android' && !IS_EMBED && navigator.vibrate) navigator.vibrate(kind === 'success' ? [16, 40, 16] : kind === 'warn' ? [40, 60, 40] : 10);
+  } catch (e) { /* sin vibración */ }
+}
+function nativeBars(dark) {
+  const S = plugin('StatusBar'); if (!S) return;
+  try { S.setStyle({ style: dark ? 'DARK' : 'LIGHT' }); if (PLAT === 'android') S.setBackgroundColor({ color: dark ? '#000000' : '#F5F5F7' }); } catch (e) { /* noop */ }
+}
+function setBadge(n) {
+  try { if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) { /* noop */ }
+}
+let nativePerm = null, syncTimer = null;
+const permState = () => NATIVE ? (nativePerm || 'default') : ('Notification' in window ? Notification.permission : 'unsupported');
+async function refreshNativePerm() {
+  const LN = plugin('LocalNotifications'); if (!LN) return;
+  try {
+    const r = await LN.checkPermissions(), v = /^prompt/.test(r.display) ? 'default' : r.display;
+    if (v !== nativePerm) { nativePerm = v; if (ui.mode) refreshView(); }
+  } catch (e) { /* noop */ }
+}
+const nid = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (Math.abs(h) % 2147480000) + 100; };
+function syncNativeSoon() { if (NATIVE) { clearTimeout(syncTimer); syncTimer = setTimeout(syncNative, 900); } }
+/* Programa en el teléfono los avisos que faltan (misma lógica que los avisos dentro de la app). */
+async function syncNative() {
+  const LN = plugin('LocalNotifications'); if (!LN) return;
+  try {
+    const pend = await LN.getPending();
+    if (pend && pend.notifications && pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map(n => ({ id: n.id })) });
+    if (!sid() || !me() || !D().settings.push) return;
+    const perm = await LN.checkPermissions(); if (perm.display !== 'granted') return;
+    const d = D(), now = Date.now(), list = [];
+    const add = (key, at, title, body, extra) => { if (at > now) list.push({ id: nid(key), at, title, body, extra }); };
+    d.tasks.forEach(t => {
+      if (t.done || !t.remind || t.remind === 'none' || !t.time) return;
+      const due = dt(t.due, t.time).getTime();
+      add('t' + t.id, due - (REMIND_MS[t.remind] || 0), 'Recordatorio de tarea', `${t.title} · vence ${rel(t.due).toLowerCase()} a las ${t.time}`, { href: `#/tareas/${t.id}` });
+    });
+    d.exams.forEach(e => {
+      if (dt(e.date, e.time).getTime() < now) return;
+      (e.remind || []).forEach(n => add('e' + e.id + n, examTrig(e, n), 'Examen próximo', n === 0 ? `Hoy es tu examen de ${course(e.courseId).name} a las ${e.time}` : `Faltan ${plural(n, 'día', 'días')} para tu examen de ${course(e.courseId).name}`, { href: `#/examenes/${e.id}` }));
+    });
+    d.groups.forEach(g => {
+      if (g.delivered) return;
+      [1, 0].forEach(k => add('g' + g.id + k, gTrig(g, k), 'Entrega de trabajo grupal', k === 0 ? `Hoy se entrega "${g.title}" (${gProg(g)}% completado)` : `Mañana se entrega "${g.title}" (${gProg(g)}% completado)`, { href: `#/grupos/${g.id}` }));
+    });
+    list.sort((a, b) => a.at - b.at);
+    const items = list.slice(0, 55).map(x => ({ id: x.id, title: x.title, body: x.body, channelId: 'edusync', smallIcon: 'ic_stat_edusync', iconColor: '#34C759', extra: x.extra, schedule: { at: new Date(x.at), allowWhileIdle: true } }));
+    if (d.settings.daily) items.push({ id: 1, title: 'Resumen del día', body: 'Revisa tu agenda de hoy en EduSync.', channelId: 'edusync', smallIcon: 'ic_stat_edusync', iconColor: '#34C759', extra: { href: '#/inicio' }, schedule: { on: { hour: 8, minute: 0 }, allowWhileIdle: true } });
+    if (items.length) await LN.schedule({ notifications: items });
+  } catch (e) { /* el teléfono no permitió programar */ }
+}
+function nativeInit() {
+  if (!NATIVE) return;
+  const LN = plugin('LocalNotifications');
+  if (LN) {
+    try { LN.createChannel({ id: 'edusync', name: 'Recordatorios', description: 'Avisos de tareas, trabajos y exámenes', importance: 4, visibility: 1, vibration: true, lights: true, lightColor: '#34C759' }); } catch (e) { /* iOS no usa canales */ }
+    try { LN.addListener('localNotificationActionPerformed', ev => { const h = ev && ev.notification && ev.notification.extra && ev.notification.extra.href; if (h) nav(h); }); } catch (e) { /* noop */ }
+    refreshNativePerm(); syncNativeSoon();
+  }
+  const A = plugin('App');
+  if (A) {
+    try { A.addListener('backButton', () => {
+      const d = dlgEl();
+      if (d && d.open) return dismissDlg();
+      if (ui.mode === 'app' && ui.route.name !== 'inicio') return nav('#/inicio');
+      if (ui.mode === 'auth' && ui.route.name !== 'login' && !me()) return nav('#/login');
+      if (A.exitApp) A.exitApp();
+    }); } catch (e) { /* noop */ }
+    try { A.addListener('appStateChange', s => { if (s && s.isActive) { checkReminders(); refreshNativePerm(); } }); } catch (e) { /* noop */ }
+  }
+}
+let deferredInstall = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (ui.mode === 'app' && ui.route.name === 'perfil' && !$('#dlg').open) refreshView(); });
+addEventListener('appinstalled', () => { deferredInstall = null; toast('EduSync instalada en tu pantalla de inicio'); if (ui.mode === 'app') refreshView(); });
+function installCard() {
+  if (IS_EMBED) return '';
+  const head = (icn, t, p) => `<div class="inst-h"><span class="ti-ic t-task">${ic(icn, 22)}</span><div class="grow"><h2>${t}</h2><p class="muted">${p}</p></div></div>`;
+  let h;
+  if (NATIVE) h = head('check', `App de ${PLAT === 'ios' ? 'iPhone' : 'Android'} instalada`, PLAT === 'android' ? 'Los recordatorios llegan aunque la app esté cerrada, el botón Atrás del teléfono funciona y la barra de estado sigue el tema.' : 'Estás usando la app instalada en tu iPhone.');
+  else if (STANDALONE) h = head('check', 'Instalada en tu pantalla de inicio', PLAT === 'ios' ? 'Ábrela desde su icono. Los avisos llegan mientras esté abierta o en segundo plano.' : 'Ábrela desde su icono. Mantén pulsado el icono para ver los accesos directos.');
+  else if (PLAT === 'android') h = head('download','Instala EduSync en tu Android', 'Se abre a pantalla completa, con su icono y accesos directos. La app descargable (APK) además avisa con la app cerrada.')
+    + `<div class="inst-a">${deferredInstall ? `<button class="btn primary" data-act="pwa-install">Instalar desde el navegador</button>` : `<p class="hint">En Chrome toca ⋮ y elige «Instalar aplicación».</p>`}<a class="btn gray" href="${APK_URL}">Descargar app (APK)</a></div>`;
+  else if (PLAT === 'ios') h = head('download','Instala EduSync en tu iPhone', 'Apple no permite instalar apps fuera de la App Store, pero así queda como una app más:')
+    + `<ol class="steps"><li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadrado con una flecha hacia arriba).</li><li>Elige <b>Añadir a pantalla de inicio</b> y luego <b>Añadir</b>.</li><li>Abre EduSync desde su icono y activa los avisos en Notificaciones.</li></ol>`;
+  else if (deferredInstall) h = head('download','Instala EduSync en este equipo', 'Se abre en su propia ventana, como una app.') + `<div class="inst-a"><button class="btn primary" data-act="pwa-install">Instalar</button></div>`;
+  else return '';
+  return `<h2 class="grp-h">Instalar</h2><section class="card pad inst">${h}</section>`;
+}
+
 /* ---------------------------------------------------------- tema */
 function applyTheme() {
   const pref = store.get(THEME_KEY) || 'auto';
   const dark = pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  nativeBars(dark);
   const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#000000' : '#f5f5f7';
 }
 applyTheme();
@@ -405,6 +523,7 @@ function updateChrome() {
   const un = unread();
   const b = $('#bell-b'); if (b) { b.hidden = !un; b.textContent = un > 9 ? '9+' : un; }
   const nb = $('[data-badge=notificaciones]'); if (nb) { nb.hidden = !un; nb.textContent = un; }
+  if (!IS_EMBED) setBadge(un);
 }
 
 /* ---------------------------------------------------------- diálogos (<dialog>) */
@@ -434,6 +553,7 @@ function confirmBox(o) {
 function toast(msg, type) {
   const w = $('#toasts'), el = document.createElement('div');
   el.className = 'toast ' + (type || '');
+  haptic(type === 'err' || type === 'warn' ? 'warn' : type === 'info' ? 'light' : 'success');
   el.innerHTML = `${type === 'err' || type === 'warn' ? ic('info', 18) : type === 'info' ? ic('bell', 18) : ic('check', 18)}<span>${esc(msg)}</span>`;
   w.appendChild(el);
   while (w.children.length > 3) w.firstChild.remove();
@@ -1070,14 +1190,21 @@ acts['course-del'] = el => { const c = D().courses.find(x => x.id === el.dataset
 const N_IC = { task: ['tasks', 't-task'], group: ['users', 't-group'], exam: ['exam', 't-exam'], info: ['bell', 't-task'] };
 const N_HREF = { task: 'tareas', group: 'grupos', exam: 'examenes' };
 function permCard() {
-  const supported = 'Notification' in window, p = supported ? Notification.permission : 'unsupported', s = D().settings;
+  const supported = NATIVE ? !!plugin('LocalNotifications') : 'Notification' in window, p = supported ? permState() : 'unsupported', s = D().settings;
   const file = location.protocol === 'file:';
   let status, btn = '';
-  if (!supported) status = 'Tu navegador no admite notificaciones del sistema. Seguirás viendo los avisos dentro de EduSync.';
-  else if (p === 'granted') { status = 'Activadas. Te avisaremos aunque EduSync esté en segundo plano (con la pestaña abierta).'; btn = `<button class="btn gray" data-act="test-notif">${ic('bell', 17)} Enviar notificación de prueba</button>`; }
-  else if (p === 'denied') status = 'Bloqueadas por el navegador. Haz clic en el candado de la barra de direcciones y permite las notificaciones para este sitio.';
-  else { status = 'Actívalas para recibir recordatorios de tareas, trabajos y exámenes aunque estés en otra pestaña.'; btn = `<button class="btn primary" data-act="perm">${ic('bell', 17)} Activar notificaciones</button>`; }
-  return `<section class="card pad perm"><div class="perm-h"><span class="ti-ic ${p === 'granted' && s.push ? 't-task' : 't-exam'}">${ic(p === 'granted' ? 'bell' : 'bellOff', 22)}</span><div class="grow"><h2>Notificaciones del navegador</h2><p class="muted">${status}</p></div></div>${btn ? `<div class="perm-a">${btn}</div>` : ''}
+  if (!supported) status = PLAT === 'ios' && !STANDALONE && !IS_EMBED
+    ? 'En iPhone los avisos del sistema solo funcionan si instalas EduSync: toca Compartir y luego «Añadir a pantalla de inicio» (iOS 16.4 o superior). Mientras tanto verás los avisos dentro de la app.'
+    : 'Tu navegador no admite notificaciones del sistema. Seguirás viendo los avisos dentro de EduSync.';
+  else if (p === 'granted') {
+    status = NATIVE ? (PLAT === 'ios' ? 'Activadas. Te avisaremos de tus tareas, trabajos y exámenes.' : 'Activadas. Los recordatorios llegan a tu teléfono aunque EduSync esté cerrada.')
+      : PLAT === 'ios' ? 'Activadas. En iPhone los avisos llegan mientras EduSync esté abierta o en segundo plano.'
+      : 'Activadas. Te avisaremos aunque EduSync esté en segundo plano (con la pestaña abierta).';
+    btn = `<button class="btn gray" data-act="test-notif">${ic('bell', 17)} Enviar notificación de prueba</button>`;
+  }
+  else if (p === 'denied') status = NATIVE ? 'Bloqueadas. En los ajustes del teléfono abre Aplicaciones → EduSync → Notificaciones y actívalas.' : PLAT === 'ios' ? 'Bloqueadas. En Ajustes del iPhone abre Notificaciones → EduSync y permítelas.' : 'Bloqueadas por el navegador. Haz clic en el candado de la barra de direcciones y permite las notificaciones para este sitio.';
+  else { status = NATIVE ? 'Actívalas para recibir recordatorios de tareas, trabajos y exámenes en tu teléfono.' : 'Actívalas para recibir recordatorios de tareas, trabajos y exámenes aunque estés en otra pestaña.'; btn = `<button class="btn primary" data-act="perm">${ic('bell', 17)} Activar notificaciones</button>`; }
+  return `<section class="card pad perm"><div class="perm-h"><span class="ti-ic ${p === 'granted' && s.push ? 't-task' : 't-exam'}">${ic(p === 'granted' ? 'bell' : 'bellOff', 22)}</span><div class="grow"><h2>${NATIVE ? 'Notificaciones del teléfono' : 'Notificaciones del navegador'}</h2><p class="muted">${status}</p></div></div>${btn ? `<div class="perm-a">${btn}</div>` : ''}
     ${file && supported ? `<p class="hint">Estás abriendo EduSync como archivo local. Para máxima compatibilidad abre <b>Iniciar-EduSync.bat</b> (usa http://localhost).</p>` : ''}</section>`;
 }
 views.notificaciones = () => {
@@ -1101,7 +1228,11 @@ acts.setting = el => {
   toast(s[k] ? 'Activado' : 'Desactivado'); refreshView();
 };
 function askPermission() {
-  if (!('Notification' in window) || Notification.permission !== 'default') return Promise.resolve(Notification.permission);
+  if (NATIVE) {
+    const LN = plugin('LocalNotifications'); if (!LN) return Promise.resolve('denied');
+    return LN.requestPermissions().then(r => { nativePerm = r.display === 'granted' ? 'granted' : 'denied'; syncNativeSoon(); refreshView(); return nativePerm; }).catch(() => 'denied');
+  }
+  if (!('Notification' in window) || Notification.permission !== 'default') return Promise.resolve(permState());
   try { const r = Notification.requestPermission(); return Promise.resolve(r).then(p => { refreshView(); return p; }); } catch (e) { return Promise.resolve('denied'); }
 }
 acts.perm = async () => {
@@ -1120,6 +1251,7 @@ views.perfil = () => {
     <div class="pstats"><div><b>${d.tasks.filter(t => t.done).length}</b><small>Tareas hechas</small></div><div><b>${d.groups.length}</b><small>Trabajos</small></div><div><b>${d.exams.length}</b><small>Exámenes</small></div></div>
     <button class="btn gray block" data-act="profile-edit">${ic('edit', 17)} Editar perfil</button></section>
   <div><h2 class="grp-h">Apariencia</h2><div class="card pad"><div class="seg full">${[['auto', 'Automático', 'half'], ['light', 'Claro', 'sun'], ['dark', 'Oscuro', 'moon']].map(([k, l, i]) => `<button type="button" class="${pref === k ? 'on' : ''}" data-act="theme" data-v="${k}">${ic(i, 16)} ${l}</button>`).join('')}</div></div>
+    ${installCard()}
     <h2 class="grp-h">General</h2><div class="list menu">
       <a class="row" href="#/cursos"><span class="ti-ic t-task">${ic('book', 19)}</span><span class="grow"><b>Mis cursos</b></span><span class="muted">${d.courses.length}</span>${ic('chevR', 16)}</a>
       <a class="row" href="#/notificaciones"><span class="ti-ic t-exam">${ic('bell', 19)}</span><span class="grow"><b>Notificaciones</b></span><span class="muted">${unread() ? plural(unread(), 'nueva', 'nuevas') : ''}</span>${ic('chevR', 16)}</a>
@@ -1196,6 +1328,11 @@ function chime() {
   } catch (e) { /* noop */ }
 }
 async function nativePush(o) {
+  const LN = plugin('LocalNotifications');
+  if (LN) {
+    if (nativePerm !== 'granted') return false;
+    try { await LN.schedule({ notifications: [{ id: nid('n' + Date.now()), title: o.title, body: o.text, channelId: 'edusync', smallIcon: 'ic_stat_edusync', iconColor: '#34C759', extra: { href: o.href || '#/notificaciones' }, schedule: { at: new Date(Date.now() + 700), allowWhileIdle: true } }] }); return true; } catch (e) { return false; }
+  }
   if (!('Notification' in window) || Notification.permission !== 'granted') return false;
   const opts = { body: o.text, silent: false, icon: appIcon() || undefined, badge: appIcon() || undefined, tag: 'edusync-' + (o.id || o.type || 'n'), data: { url: o.href || '#/notificaciones' } };
   try {
@@ -1281,6 +1418,11 @@ acts['dlg-close'] = () => closeDlg();
 acts['dlg-dismiss'] = () => dismissDlg();
 acts['dlg-go'] = el => { const h = el.dataset.href; closeDlg(); nav(h); };
 acts['confirm-ok'] = () => { const fn = ui.confirm; closeDlg(); if (fn) fn(); };
+acts['pwa-install'] = async () => {
+  if (!deferredInstall) return;
+  try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch (e) { /* cancelado */ }
+  deferredInstall = null; if (ui.mode === 'app') refreshView();
+};
 acts['toggle-pass'] = el => { const i = el.parentElement.querySelector('input'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; el.innerHTML = ic(show ? 'eyeOff' : 'eye', 18); };
 
 document.addEventListener('click', e => {
@@ -1348,10 +1490,11 @@ async function boot() {
   addEventListener('focus', () => { syncPull(); checkReminders(); });
   setInterval(syncPull, 20000);
   document.addEventListener('pointerdown', () => { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) { /* noop */ } }, { once: true });
-  if (/^https?:$/.test(location.protocol)) {
+  if (/^https?:$/.test(location.protocol) && !NATIVE) {
     const mf = document.createElement('link'); mf.rel = 'manifest'; mf.href = 'manifest.webmanifest'; document.head.appendChild(mf);
   }
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  nativeInit();
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !NATIVE) {
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => { /* sin service worker */ });
   }
   route();

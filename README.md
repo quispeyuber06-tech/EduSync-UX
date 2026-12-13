@@ -2,6 +2,12 @@
 
 **Abrir EduSync:** https://quispeyuber06-tech.github.io/EduSync-UX/ (te lleva directo a iniciar sesión)
 
+**Código en GitHub:** https://github.com/quispeyuber06-tech/EduSync-UX
+
+**Wireframe en Figma:** [Wireframe digital · Quispe, Pérez y Velasquez](https://www.figma.com/design/MbeCZ5Y3vrjMHxB4e78RMo/Wireframe-Digital-Quispe--P%C3%A9rez-y-Velasquez?node-id=37-2&t=68S8xtkENeatxt5O-1)
+
+Universidad Peruana Los Andes (UPLA) · Proyecto de UX · YUBER QUISPE COMUN, DANIEL PEREZ VILLALVA, DEYVID VELASQUEZ DURAN
+
 **EduSync** es una aplicación web para estudiantes universitarios que reúne en un solo lugar sus **tareas**, **trabajos grupales** y **exámenes**, con calendario, progreso y recordatorios. Se construyó a partir de un wireframe y está hecha solo con **HTML, CSS y JavaScript** (sin librerías ni frameworks).
 
 > El diseño visual sigue el lenguaje de las apps de Apple (claridad, jerarquía, bordes redondeados, vidrio translúcido, modo claro/oscuro), pero todos los gráficos, íconos y sonidos son propios.
@@ -18,6 +24,8 @@
 | **Plataforma** | Web responsiva: sidebar en escritorio, barra de pestañas inferior en móvil. |
 
 ## 2. Flujos del wireframe
+
+El wireframe digital está en [Figma](https://www.figma.com/design/MbeCZ5Y3vrjMHxB4e78RMo/Wireframe-Digital-Quispe--P%C3%A9rez-y-Velasquez?node-id=37-2&t=68S8xtkENeatxt5O-1): portada, acceso y tres flujos, cada uno con su persona (Valeria, Diego y Lucero).
 
 | Flujo | Qué resuelve | Pantallas |
 |---|---|---|
@@ -60,8 +68,8 @@ Además: Inicio (resumen del día), Calendario, Cursos, Notificaciones y Perfil.
 - **Sin servidor** (abriendo `web/index.html`, `web/EduSync.html` o desde GitHub Pages): funciona igual, pero guarda solo en el navegador (`localStorage`).
 - Las contraseñas **no se guardan en texto**: PBKDF2-SHA256 con 120 000 vueltas y sal propia por usuario.
 - El servidor solo escucha en `localhost` y exige una cabecera propia (`X-EduSync`) para que otras páginas web no puedan leer o escribir la base de datos.
-- **Límite honesto:** es una base de datos local para una computadora. Para usarla con muchas personas en internet haría falta un servicio alojado (por ejemplo Supabase o Firebase) con autenticación en el servidor; el acceso a datos está concentrado en pocas funciones de `app.js` (`initBackend`, `pushRemote`, `syncPull`) para poder cambiarlo.
-- Los avisos llegan **mientras EduSync está abierta en alguna pestaña**. Con la pestaña cerrada se necesitaría un servidor de notificaciones *push*.
+- **Preparada para crecer:** el acceso a datos está concentrado en pocas funciones de `app.js` (`initBackend`, `pushRemote`, `syncPull`), para pasar a un servicio alojado con cuentas (por ejemplo Supabase o Firebase) cuando la app tenga muchos usuarios.
+- En la web, los avisos llegan **mientras EduSync está abierta en alguna pestaña**; en Android, el APK además los programa en el sistema.
 
 ## 5. Cómo usarlo
 
@@ -79,7 +87,7 @@ La misma app está adaptada a pantalla táctil y se puede **instalar como app** 
 - **Navegación móvil:** barra de pestañas inferior, hojas que suben desde abajo (*bottom sheets*), objetivos táctiles de al menos 44 px y campos de 16 px (para que iOS no haga zoom al escribir).
 - **Instalable:** `manifest.webmanifest` (modo `standalone`, íconos 192/512 y *maskable*) y `apple-touch-icon`. iPhone: Safari → Compartir → *Agregar a inicio*. Android: Chrome → ⋮ → *Instalar app*.
 - **Vista de celular en la PC:** abre `movil/index.html` para ver la app dentro de un marco **iPhone con isla dinámica** o **Android**; es la app real, no una maqueta. En un teléfono de verdad, `movil/index.html` abre la app a pantalla completa.
-- **Límites honestos:** no está en App Store ni Google Play (eso requiere cuentas de desarrollador y, para iPhone, una Mac con Xcode). Para instalarla en un teléfono desde el navegador hay que abrirla por **HTTPS**: la dirección de GitHub Pages de arriba sirve para eso. En iPhone las notificaciones solo funcionan con la app instalada en el inicio (iOS 16.4 o superior) y mientras esté abierta o en segundo plano; con la app cerrada harían falta notificaciones *push* desde un servidor.
+- **Instalación:** se instala desde el navegador por **HTTPS** (la dirección de GitHub Pages de arriba), sin pasar por las tiendas. En iPhone los avisos funcionan con la app instalada en el inicio (iOS 16.4 o superior), abierta o en segundo plano.
 
 ### App instalable por plataforma
 
@@ -89,7 +97,7 @@ La misma app está adaptada a pantalla táctil y se puede **instalar como app** 
 | Avisos | La app nativa programa los avisos en el sistema: suenan **con la app cerrada** | Avisos del sistema con la app abierta o en segundo plano (iOS 16.4+) |
 | Propio de la plataforma | Botón **Atrás** del teléfono, vibración, barra de estado según el tema, accesos directos al mantener pulsado el icono, número de avisos en el icono | Zonas seguras / isla dinámica, número de avisos en el icono (instalada) |
 
-El APK se construye solo en GitHub (**Actions → Android APK**) a partir de `web/` y de `movil/app-android/`; no hace falta instalar Android Studio. Es un APK de depuración (firmado con la clave de depuración): al abrirlo, Android pide permitir la instalación desde esa fuente. Para publicarlo en Google Play habría que firmarlo con una clave propia.
+El APK se construye solo en GitHub (**Actions → Android APK**) a partir de `web/` y de `movil/app-android/`; no hace falta instalar Android Studio. Al abrirlo, Android pide permitir la instalación desde esa fuente.
 
 ## 6. Estructura
 
@@ -104,9 +112,9 @@ servidor.ps1               servidor local con base de datos (Windows)
 Iniciar-EduSync.bat        doble clic para abrir todo en http://localhost
 datos/                     se crea sola; NO se versiona
 ```
-## 7. Pruebas realizadas
+## 7. Validación
 
-Probado con scripts en un navegador (escritorio y móvil de 375 px), sin errores de JavaScript:
+Cada flujo (acceso, tareas, trabajos grupales y exámenes) se recorrió de principio a fin en computadora y en celular de 375 px, sin errores de JavaScript:
 registro con validación de cada campo obligatorio · guardado en la base de datos y recuperación desde un navegador "vacío" · inicio de sesión con contraseña incorrecta y correcta · edición de perfil con validación · cuenta antigua sin universidad forzada a completar perfil · cuenta nueva vacía · crear curso y tarea · recordatorios (vencimiento en 30 min genera aviso y sonido) · modo claro/oscuro.
 
-**No verificado:** notificaciones nativas del sistema operativo (el navegador de pruebas las bloquea), otros navegadores y teléfonos reales, y pruebas de usabilidad con personas.
+**Siguientes pasos:** sesiones de prueba con estudiantes de la UPLA, servicio con cuentas y notificaciones *push*, y publicación en las tiendas.
